@@ -125,7 +125,7 @@
     </div>
     <div>
       <label>加油升数(L)</label>
- <input type="number" id="fuelLiters" step="0.01" placeholder="如 320.5">
+      <input type="number" id="fuelLiters" step="0.01" placeholder="如 320.5">
     </div>
     <div>
       <label>备注</label>
@@ -204,7 +204,7 @@
   </label>
 
   <h3>吨工资汇总</h3>
-   <table id="sumTable">
+  <table id="sumTable">
     <thead>
       <tr><th>月结周期</th><th>罐体</th><th>线路</th><th>总趟数</th><th>计价吨数</th><th>单价</th><th>吨工资</th><th>路面补贴</th><th>合计</th></tr>
     </thead>
@@ -273,9 +273,9 @@
 </div>
 
 <script>
-  const SUPABASE_URL = 'https://vatborjfrgtkgrglmtee.supabase.co';
+const SUPABASE_URL = 'https://vatborjfrgtkgrglmtee.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_gj4j_obFl0H1hM2dtc01jQ_llWcz-b0';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const PLATE_KEY = 'hengyi_last_plate';
 const DRIVER_KEY = 'hengyi_last_driver';
@@ -343,9 +343,9 @@ function confirmDriverChange(inp){
 async function loadAll(){
   try{
     const [w, f, o] = await Promise.all([
-      supabase.from('work_records').select('*').order('date', {ascending:true}),
-      supabase.from('fuel_records').select('*').order('date', {ascending:true}),
-      supabase.from('overtime_records').select('*').order('date', {ascending:true})
+      dbClient.from('work_records').select('*').order('date', {ascending:true}),
+      dbClient.from('fuel_records').select('*').order('date', {ascending:true}),
+      dbClient.from('overtime_records').select('*').order('date', {ascending:true})
     ]);
     if(w.error) console.error(w.error);
     if(f.error) console.error(f.error);
@@ -394,7 +394,7 @@ async function addRecord(){
     if(!ok){ document.getElementById('tank').value = lastTank; return; }
   }
 
-  const { error } = await supabase.from('work_records').insert({
+  const { error } = await dbClient.from('work_records').insert({
     date, tank, from_place: from, to_place: to, plate, driver,
     load_tons: loadTons, unload_tons: unloadTons
   });
@@ -414,7 +414,7 @@ async function addRecord(){
 
 async function delRecord(id){
   if(!confirm('确认删除这条工作记录吗？')) return;
-  const { error } = await supabase.from('work_records').delete().eq('id', id);
+  const { error } = await dbClient.from('work_records').delete().eq('id', id);
   if(error){ alert('删除失败：' + error.message); return; }
   await loadAll();
 }
@@ -425,7 +425,7 @@ async function addFuel(){
   const note = document.getElementById('fuelNote').value.trim();
   if(!date || liters <= 0){ alert('请填写加油日期和升数'); return; }
 
-  const { error } = await supabase.from('fuel_records').insert({ date, liters, note });
+  const { error } = await dbClient.from('fuel_records').insert({ date, liters, note });
   if(error){ alert('保存失败：' + error.message); return; }
 
   document.getElementById('fuelLiters').value = '';
@@ -436,7 +436,7 @@ async function addFuel(){
 
 async function delFuel(id){
   if(!confirm('确认删除这条加油记录吗？')) return;
-  const { error } = await supabase.from('fuel_records').delete().eq('id', id);
+  const { error } = await dbClient.from('fuel_records').delete().eq('id', id);
   if(error){ alert('删除失败：' + error.message); return; }
   await loadAll();
 }
@@ -447,7 +447,7 @@ async function addOvertime(){
   if(!date){ alert('请选择加班日期'); return; }
   if(amount <= 0){ alert('请输入加班费金额'); return; }
 
-  const { error } = await supabase.from('overtime_records').insert({ date, amount });
+  const { error } = await dbClient.from('overtime_records').insert({ date, amount });
   if(error){ alert('保存失败：' + error.message); return; }
 
   document.getElementById('overtimeAmount').value = '';
@@ -457,7 +457,7 @@ async function addOvertime(){
 
 async function delOvertime(id){
   if(!confirm('确认删除这条加班费记录吗？')) return;
-  const { error } = await supabase.from('overtime_records').delete().eq('id', id);
+  const { error } = await dbClient.from('overtime_records').delete().eq('id', id);
   if(error){ alert('删除失败：' + error.message); return; }
   await loadAll();
 }
@@ -469,9 +469,9 @@ async function clearAll(){
   if(input.trim() !== '清空'){ alert('输入不正确，已取消清空。'); return; }
   if(!confirm('第3次确认：最后确认，真的要清空全部云端数据吗？\n清空后无法恢复！')) return;
 
-  await supabase.from('work_records').delete().neq('id', 0);
-  await supabase.from('fuel_records').delete().neq('id', 0);
-  await supabase.from('overtime_records').delete().neq('id', 0);
+  await dbClient.from('work_records').delete().neq('id', 0);
+  await dbClient.from('fuel_records').delete().neq('id', 0);
+  await dbClient.from('overtime_records').delete().neq('id', 0);
   alert('已清空全部云端数据。');
   await loadAll();
 }
@@ -542,7 +542,7 @@ function render(){
   const tbody = document.querySelector('#detailTable tbody');
   tbody.innerHTML = '';
   data.forEach((r, index)=>{
-  const stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
+    const stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${index + 1}</td>
       <td>${r.date}</td>
@@ -648,7 +648,7 @@ function render(){
 
   const overtimeByPeriod = {};
   overtime.forEach(o=>{
-     const period = settlePeriod(o.date);
+    const period = settlePeriod(o.date);
     overtimeByPeriod[period] = (overtimeByPeriod[period] || 0) + Number(o.amount);
   });
 
