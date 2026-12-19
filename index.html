@@ -273,42 +273,42 @@
 </div>
 
 <script>
-const SUPABASE_URL = 'https://vatborjfrgtkgrglmtee.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_gj4j_obFl0H1hM2dtc01jQ_llWcz-b0';
-const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+var SUPABASE_URL = 'https://vatborjfrgtkgrglmtee.supabase.co';
+var SUPABASE_ANON_KEY = 'sb_publishable_gj4j_obFl0H1hM2dtc01jQ_llWcz-b0';
+var dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const PLATE_KEY = 'hengyi_last_plate';
-const DRIVER_KEY = 'hengyi_last_driver';
-const TANK_KEY = 'hengyi_last_tank';
-const FROM_KEY = 'hengyi_last_from';
-const TO_KEY = 'hengyi_last_to';
+var PLATE_KEY = 'hengyi_last_plate';
+var DRIVER_KEY = 'hengyi_last_driver';
+var TANK_KEY = 'hengyi_last_tank';
+var FROM_KEY = 'hengyi_last_from';
+var TO_KEY = 'hengyi_last_to';
 
-let workData = [];
-let fuelData = [];
-let overtimeData = [];
+var workData = [];
+var fuelData = [];
+var overtimeData = [];
 
-let lastTank = localStorage.getItem(TANK_KEY) || '39';
-let lastPlate = localStorage.getItem(PLATE_KEY) || '';
-let lastDriver = localStorage.getItem(DRIVER_KEY) || '';
-let lastFrom = localStorage.getItem(FROM_KEY) || '逸盛';
-let lastTo = localStorage.getItem(TO_KEY) || '高新';
+var lastTank = localStorage.getItem(TANK_KEY) || '39';
+var lastPlate = localStorage.getItem(PLATE_KEY) || '';
+var lastDriver = localStorage.getItem(DRIVER_KEY) || '';
+var lastFrom = localStorage.getItem(FROM_KEY) || '逸盛';
+var lastTo = localStorage.getItem(TO_KEY) || '高新';
 
 function saveFrom(v){ lastFrom = v; localStorage.setItem(FROM_KEY, v); }
 function saveTo(v){ lastTo = v; localStorage.setItem(TO_KEY, v); }
 
 function updateRememberedStyles(){
-  const tankEl = document.getElementById('tank');
-  const plateEl = document.getElementById('plate');
-  const driverEl = document.getElementById('driver');
+  var tankEl = document.getElementById('tank');
+  var plateEl = document.getElementById('plate');
+  var driverEl = document.getElementById('driver');
   if(localStorage.getItem(TANK_KEY)) tankEl.classList.add('remembered'); else tankEl.classList.remove('remembered');
   if(lastPlate) plateEl.classList.add('remembered'); else plateEl.classList.remove('remembered');
   if(lastDriver) driverEl.classList.add('remembered'); else driverEl.classList.remove('remembered');
 }
 
 function confirmTankChange(sel){
-  const newVal = sel.value;
+  var newVal = sel.value;
   if(newVal === lastTank) return;
-  const ok = confirm('确认把默认罐体从 ' + lastTank + '方 改成 ' + newVal + '方 吗？\n确认后以后默认都按 ' + newVal + '方计算，可随时再改。');
+  var ok = confirm('确认把默认罐体从 ' + lastTank + '方 改成 ' + newVal + '方 吗？\n确认后以后默认都按 ' + newVal + '方计算，可随时再改。');
   if(!ok){ sel.value = lastTank; return; }
   lastTank = newVal;
   localStorage.setItem(TANK_KEY, newVal);
@@ -317,10 +317,10 @@ function confirmTankChange(sel){
 }
 
 function confirmPlateChange(inp){
-  const newVal = inp.value.trim();
+  var newVal = inp.value.trim();
   if(newVal === lastPlate) return;
   if(!lastPlate){ lastPlate = newVal; if(newVal) localStorage.setItem(PLATE_KEY, newVal); updateRememberedStyles(); return; }
-  const ok = confirm('确认把默认车牌从 “' + lastPlate + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新车牌，可随时再改。');
+  var ok = confirm('确认把默认车牌从 “' + lastPlate + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新车牌，可随时再改。');
   if(!ok){ inp.value = lastPlate; return; }
   lastPlate = newVal;
   localStorage.setItem(PLATE_KEY, newVal);
@@ -329,10 +329,10 @@ function confirmPlateChange(inp){
 }
 
 function confirmDriverChange(inp){
-  const newVal = inp.value.trim();
+  var newVal = inp.value.trim();
   if(newVal === lastDriver) return;
   if(!lastDriver){ lastDriver = newVal; if(newVal) localStorage.setItem(DRIVER_KEY, newVal); updateRememberedStyles(); return; }
-  const ok = confirm('确认把默认驾驶员从 “' + lastDriver + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新驾驶员，可随时再改。');
+  var ok = confirm('确认把默认驾驶员从 “' + lastDriver + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新驾驶员，可随时再改。');
   if(!ok){ inp.value = lastDriver; return; }
   lastDriver = newVal;
   localStorage.setItem(DRIVER_KEY, newVal);
@@ -342,26 +342,29 @@ function confirmDriverChange(inp){
 
 async function loadAll(){
   try{
-    const [w, f, o] = await Promise.all([
+    var res = await Promise.all([
       dbClient.from('work_records').select('*').order('date', {ascending:true}),
       dbClient.from('fuel_records').select('*').order('date', {ascending:true}),
       dbClient.from('overtime_records').select('*').order('date', {ascending:true})
     ]);
+    var w = res[0], f = res[1], o = res[2];
     if(w.error) console.error(w.error);
     if(f.error) console.error(f.error);
     if(o.error) console.error(o.error);
 
-    workData = (w.data || []).map(x => ({
-      id: x.id, date: x.date, tank: x.tank, from: x.from_place, to: x.to_place,
-      plate: x.plate, driver: x.driver, trips: 1,
-      loadTons: Number(x.load_tons || 0), unloadTons: Number(x.unload_tons || 0)
-    }));
-    fuelData = (f.data || []).map(x => ({
-      id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || ''
-    }));
-    overtimeData = (o.data || []).map(x => ({
-      id: x.id, date: x.date, amount: Number(x.amount || 0)
-    }));
+    workData = (w.data || []).map(function(x){
+      return {
+        id: x.id, date: x.date, tank: x.tank, from: x.from_place, to: x.to_place,
+        plate: x.plate, driver: x.driver, trips: 1,
+        loadTons: Number(x.load_tons || 0), unloadTons: Number(x.unload_tons || 0)
+      };
+    });
+    fuelData = (f.data || []).map(function(x){
+      return { id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || '' };
+    });
+    overtimeData = (o.data || []).map(function(x){
+      return { id: x.id, date: x.date, amount: Number(x.amount || 0) };
+    });
     render();
   }catch(e){
     console.error(e);
@@ -370,35 +373,35 @@ async function loadAll(){
 }
 
 async function addRecord(){
-  const date = document.getElementById('date').value;
-  const tank = document.getElementById('tank').value;
-  const from = document.getElementById('from').value;
-  const to = document.getElementById('to').value;
-  const plate = document.getElementById('plate').value.trim();
-  const driver = document.getElementById('driver').value.trim();
-  const loadTons = parseFloat(document.getElementById('loadTons').value) || 0;
-  const unloadTons = parseFloat(document.getElementById('unloadTons').value) || 0;
+  var date = document.getElementById('date').value;
+  var tank = document.getElementById('tank').value;
+  var from = document.getElementById('from').value;
+  var to = document.getElementById('to').value;
+  var plate = document.getElementById('plate').value.trim();
+  var driver = document.getElementById('driver').value.trim();
+  var loadTons = parseFloat(document.getElementById('loadTons').value) || 0;
+  var unloadTons = parseFloat(document.getElementById('unloadTons').value) || 0;
 
   if(!date){ alert('请选择日期'); return; }
   if(loadTons <= 0 && unloadTons <= 0){ alert('装货或卸货重量至少填一个'); return; }
   if(plate && lastPlate && plate !== lastPlate){
-    const ok = confirm('车牌从 “' + lastPlate + '” 改成 “' + plate + '”，确认保存吗？');
-    if(!ok){ document.getElementById('plate').value = lastPlate; return; }
+    var ok1 = confirm('车牌从 “' + lastPlate + '” 改成 “' + plate + '”，确认保存吗？');
+    if(!ok1){ document.getElementById('plate').value = lastPlate; return; }
   }
   if(driver && lastDriver && driver !== lastDriver){
-    const ok = confirm('驾驶员从 “' + lastDriver + '” 改成 “' + driver + '”，确认保存吗？');
-    if(!ok){ document.getElementById('driver').value = lastDriver; return; }
+    var ok2 = confirm('驾驶员从 “' + lastDriver + '” 改成 “' + driver + '”，确认保存吗？');
+    if(!ok2){ document.getElementById('driver').value = lastDriver; return; }
   }
   if(tank && lastTank && tank !== lastTank){
-    const ok = confirm('罐体从 ' + lastTank + '方 改成 ' + tank + '方，确认保存吗？');
-    if(!ok){ document.getElementById('tank').value = lastTank; return; }
+    var ok3 = confirm('罐体从 ' + lastTank + '方 改成 ' + tank + '方，确认保存吗？');
+    if(!ok3){ document.getElementById('tank').value = lastTank; return; }
   }
 
-  const { error } = await dbClient.from('work_records').insert({
-    date, tank, from_place: from, to_place: to, plate, driver,
+  var res = await dbClient.from('work_records').insert({
+    date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
     load_tons: loadTons, unload_tons: unloadTons
   });
-  if(error){ alert('保存失败：' + error.message); return; }
+  if(res.error){ alert('保存失败：' + res.error.message); return; }
 
   if(plate){ lastPlate = plate; localStorage.setItem(PLATE_KEY, plate); }
   if(driver){ lastDriver = driver; localStorage.setItem(DRIVER_KEY, driver); }
@@ -414,19 +417,19 @@ async function addRecord(){
 
 async function delRecord(id){
   if(!confirm('确认删除这条工作记录吗？')) return;
-  const { error } = await dbClient.from('work_records').delete().eq('id', id);
-  if(error){ alert('删除失败：' + error.message); return; }
+  var res = await dbClient.from('work_records').delete().eq('id', id);
+  if(res.error){ alert('删除失败：' + res.error.message); return; }
   await loadAll();
 }
 
 async function addFuel(){
-  const date = document.getElementById('fuelDate').value;
-  const liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
-  const note = document.getElementById('fuelNote').value.trim();
+  var date = document.getElementById('fuelDate').value;
+  var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
+  var note = document.getElementById('fuelNote').value.trim();
   if(!date || liters <= 0){ alert('请填写加油日期和升数'); return; }
 
-  const { error } = await dbClient.from('fuel_records').insert({ date, liters, note });
-  if(error){ alert('保存失败：' + error.message); return; }
+  var res = await dbClient.from('fuel_records').insert({ date: date, liters: liters, note: note });
+  if(res.error){ alert('保存失败：' + res.error.message); return; }
 
   document.getElementById('fuelLiters').value = '';
   document.getElementById('fuelNote').value = '';
@@ -436,19 +439,19 @@ async function addFuel(){
 
 async function delFuel(id){
   if(!confirm('确认删除这条加油记录吗？')) return;
-  const { error } = await dbClient.from('fuel_records').delete().eq('id', id);
-  if(error){ alert('删除失败：' + error.message); return; }
+  var res = await dbClient.from('fuel_records').delete().eq('id', id);
+  if(res.error){ alert('删除失败：' + res.error.message); return; }
   await loadAll();
 }
 
 async function addOvertime(){
-  const date = document.getElementById('overtimeDate').value;
-  const amount = parseFloat(document.getElementById('overtimeAmount').value) || 0;
+  var date = document.getElementById('overtimeDate').value;
+  var amount = parseFloat(document.getElementById('overtimeAmount').value) || 0;
   if(!date){ alert('请选择加班日期'); return; }
   if(amount <= 0){ alert('请输入加班费金额'); return; }
 
-  const { error } = await dbClient.from('overtime_records').insert({ date, amount });
-  if(error){ alert('保存失败：' + error.message); return; }
+  var res = await dbClient.from('overtime_records').insert({ date: date, amount: amount });
+  if(res.error){ alert('保存失败：' + res.error.message); return; }
 
   document.getElementById('overtimeAmount').value = '';
   await loadAll();
@@ -457,14 +460,14 @@ async function addOvertime(){
 
 async function delOvertime(id){
   if(!confirm('确认删除这条加班费记录吗？')) return;
-  const { error } = await dbClient.from('overtime_records').delete().eq('id', id);
-  if(error){ alert('删除失败：' + error.message); return; }
+  var res = await dbClient.from('overtime_records').delete().eq('id', id);
+  if(res.error){ alert('删除失败：' + res.error.message); return; }
   await loadAll();
 }
 
 async function clearAll(){
   if(!confirm('警告：将清空云端全部工作记录、加油记录和加班费记录，且无法恢复！\n这是第1次确认，确定继续吗？')) return;
-  const input = prompt('第2次确认：请输入“清空”两个字（输错或取消不会清空）：');
+  var input = prompt('第2次确认：请输入“清空”两个字（输错或取消不会清空）：');
   if(input === null) return;
   if(input.trim() !== '清空'){ alert('输入不正确，已取消清空。'); return; }
   if(!confirm('第3次确认：最后确认，真的要清空全部云端数据吗？\n清空后无法恢复！')) return;
@@ -477,24 +480,25 @@ async function clearAll(){
 }
 
 function settlePeriod(dateStr){
-  const [y, m, d] = dateStr.split('-').map(Number);
+  var parts = dateStr.split('-');
+  var y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
   if(d >= 25){
-    if(m === 12) return `${y+1}-01`;
-    return `${y}-${String(m+1).padStart(2,'0')}`;
+    if(m === 12) return (y+1) + '-01';
+    return y + '-' + String(m+1).padStart(2,'0');
   }
-  return `${y}-${String(m).padStart(2,'0')}`;
+  return y + '-' + String(m).padStart(2,'0');
 }
 
 function getPrice(tank, to, trips){
-  const table = {
+  var table = {
     '39': {'高新':12.6,'聚合物':12.6,'双兔':12.6,'逸通':12.2,'恒鸣':11.7},
     '45': {'高新':12.0,'聚合物':12.0,'双兔':12.0,'逸通':11.6,'恒鸣':11.2}
   };
-  const low = {
+  var low = {
     '39': {'高新':11.4,'聚合物':11.4,'双兔':11.4,'逸通':11.0,'恒鸣':10.5},
     '45': {'高新':10.9,'聚合物':10.9,'双兔':10.9,'逸通':10.5,'恒鸣':10.1}
   };
-  const t = String(tank || '39');
+  var t = String(tank || '39');
   if(trips >= 34) return (table[t] && table[t][to]) ? table[t][to] : 0;
   return (low[t] && low[t][to]) ? low[t][to] : 0;
 }
@@ -507,11 +511,11 @@ function getSubsidy(from, to){
 }
 
 function getStdFuel(tank, from, to){
-  const base39 = {
+  var base39 = {
     '逸盛': {'高新':94, '聚合物':94, '双兔':93, '逸通':89, '恒鸣':84},
     '新材料': {'高新':88, '聚合物':88, '双兔':87, '逸通':83, '恒鸣':79}
   };
-  let v = (base39[from] && base39[from][to]) ? base39[from][to] : 0;
+  var v = (base39[from] && base39[from][to]) ? base39[from][to] : 0;
   if(String(tank || '39') === '45') v = Math.max(0, v - 3);
   return v;
 }
@@ -524,176 +528,176 @@ function getOverspeedBonus(totalTrips){
 }
 
 function render(){
-  const data = [...workData].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const fuel = [...fuelData].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const overtime = [...overtimeData].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  var data = workData.slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+  var fuel = fuelData.slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+  var overtime = overtimeData.slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
 
-  const fuelBody = document.querySelector('#fuelTable tbody');
+  var fuelBody = document.querySelector('#fuelTable tbody');
   fuelBody.innerHTML = '';
-  fuel.forEach(f=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${f.date}</td>
-      <td>${Number(f.liters).toFixed(2)}</td>
-      <td>${f.note || '-'}</td>
-      <td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delFuel(${f.id})">删</button></td>`;
+  fuel.forEach(function(f){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + f.date + '</td>' +
+      '<td>' + Number(f.liters).toFixed(2) + '</td>' +
+      '<td>' + (f.note || '-') + '</td>' +
+      '<td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delFuel(' + f.id + ')">删</button></td>';
     fuelBody.appendChild(tr);
   });
 
-  const tbody = document.querySelector('#detailTable tbody');
+  var tbody = document.querySelector('#detailTable tbody');
   tbody.innerHTML = '';
-  data.forEach((r, index)=>{
-    const stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${index + 1}</td>
-      <td>${r.date}</td>
-      <td>${r.tank || '39'}方</td>
-      <td>${r.from}</td>
-      <td>${r.to}</td>
-      <td>${r.plate || '-'}</td>
-      <td>${r.driver || '-'}</td>
-      <td>${r.loadTons ? Number(r.loadTons).toFixed(2) : '-'}</td>
-      <td>${r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-'}</td>
-      <td>${stdFuel.toFixed(1)}</td>
-      <td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delRecord(${r.id})">删</button></td>`;
+  data.forEach(function(r, index){
+    var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + (index + 1) + '</td>' +
+      '<td>' + r.date + '</td>' +
+      '<td>' + (r.tank || '39') + '方</td>' +
+      '<td>' + r.from + '</td>' +
+      '<td>' + r.to + '</td>' +
+      '<td>' + (r.plate || '-') + '</td>' +
+      '<td>' + (r.driver || '-') + '</td>' +
+      '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
+      '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
+      '<td>' + stdFuel.toFixed(1) + '</td>' +
+      '<td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delRecord(' + r.id + ')">删</button></td>';
     tbody.appendChild(tr);
   });
 
-  const otBody = document.querySelector('#overtimeTable tbody');
+  var otBody = document.querySelector('#overtimeTable tbody');
   otBody.innerHTML = '';
-  overtime.forEach(o=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${o.date}</td>
-      <td>${settlePeriod(o.date)}月结</td>
-      <td>${Number(o.amount).toFixed(2)}</td>
-      <td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delOvertime(${o.id})">删</button></td>`;
+  overtime.forEach(function(o){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + o.date + '</td>' +
+      '<td>' + settlePeriod(o.date) + '月结</td>' +
+      '<td>' + Number(o.amount).toFixed(2) + '</td>' +
+      '<td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delOvertime(' + o.id + ')">删</button></td>';
     otBody.appendChild(tr);
   });
 
-  const calcType = document.querySelector('input[name="calcType"]:checked').value;
+  var calcType = document.querySelector('input[name="calcType"]:checked').value;
 
-  const map = {};
-  data.forEach(r=>{
-    const period = settlePeriod(r.date);
-    const tank = String(r.tank || '39');
-    const key = period + '||' + tank + '||' + r.from + '->' + r.to;
-    if(!map[key]) map[key] = {period, tank, from:r.from, to:r.to, trips:0, loadTons:0, unloadTons:0};
+  var map = {};
+  data.forEach(function(r){
+    var period = settlePeriod(r.date);
+    var tank = String(r.tank || '39');
+    var key = period + '||' + tank + '||' + r.from + '->' + r.to;
+    if(!map[key]) map[key] = {period:period, tank:tank, from:r.from, to:r.to, trips:0, loadTons:0, unloadTons:0};
     map[key].trips += Number(r.trips || 1);
     map[key].loadTons += Number(r.loadTons);
     map[key].unloadTons += Number(r.unloadTons);
   });
 
-  const sumBody = document.querySelector('#sumTable tbody');
+  var sumBody = document.querySelector('#sumTable tbody');
   sumBody.innerHTML = '';
-  const periodTonWage = {};
-  const periodTrips = {};
-  let grandTonAndSubsidy = 0;
+  var periodTonWage = {};
+  var periodTrips = {};
+  var grandTonAndSubsidy = 0;
 
-  Object.values(map).sort((a,b)=>{
+  Object.values(map).sort(function(a,b){
     return a.period.localeCompare(b.period) || a.tank.localeCompare(b.tank) || a.from.localeCompare(b.from) || a.to.localeCompare(b.to);
-  }).forEach(s=>{
-    const price = getPrice(s.tank, s.to, s.trips);
-    const tons = calcType === 'load' ? s.loadTons : s.unloadTons;
-    const tonWage = tons * price;
-    const subsidy = getSubsidy(s.from, s.to) * s.trips;
-    const total = tonWage + subsidy;
+  }).forEach(function(s){
+    var price = getPrice(s.tank, s.to, s.trips);
+    var tons = calcType === 'load' ? s.loadTons : s.unloadTons;
+    var tonWage = tons * price;
+    var subsidy = getSubsidy(s.from, s.to) * s.trips;
+    var total = tonWage + subsidy;
     grandTonAndSubsidy += total;
     periodTonWage[s.period] = (periodTonWage[s.period] || 0) + total;
     periodTrips[s.period] = (periodTrips[s.period] || 0) + s.trips;
 
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${s.period}月结</td>
-      <td>${s.tank}方</td>
-      <td>${s.from}→${s.to}</td>
-      <td>${s.trips}</td>
-      <td>${tons.toFixed(2)}</td>
-      <td>${price}</td>
-      <td>${tonWage.toFixed(2)}</td>
-      <td>${subsidy.toFixed(2)}</td>
-      <td><b>${total.toFixed(2)}</b></td>`;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + s.period + '月结</td>' +
+      '<td>' + s.tank + '方</td>' +
+      '<td>' + s.from + '→' + s.to + '</td>' +
+      '<td>' + s.trips + '</td>' +
+      '<td>' + tons.toFixed(2) + '</td>' +
+      '<td>' + price + '</td>' +
+      '<td>' + tonWage.toFixed(2) + '</td>' +
+      '<td>' + subsidy.toFixed(2) + '</td>' +
+      '<td><b>' + total.toFixed(2) + '</b></td>';
     sumBody.appendChild(tr);
   });
 
-  const fuelMap = {};
-  data.forEach(r=>{
-    const period = settlePeriod(r.date);
-    if(!fuelMap[period]) fuelMap[period] = {period, trips:0, stdFuel:0, actualFuel:0};
+  var fuelMap = {};
+  data.forEach(function(r){
+    var period = settlePeriod(r.date);
+    if(!fuelMap[period]) fuelMap[period] = {period:period, trips:0, stdFuel:0, actualFuel:0};
     fuelMap[period].trips += Number(r.trips || 1);
     fuelMap[period].stdFuel += getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
   });
-  fuel.forEach(f=>{
-    const period = settlePeriod(f.date);
-    if(!fuelMap[period]) fuelMap[period] = {period, trips:0, stdFuel:0, actualFuel:0};
+  fuel.forEach(function(f){
+    var period = settlePeriod(f.date);
+    if(!fuelMap[period]) fuelMap[period] = {period:period, trips:0, stdFuel:0, actualFuel:0};
     fuelMap[period].actualFuel += Number(f.liters);
   });
 
-  const fuelSumBody = document.querySelector('#fuelSumTable tbody');
+  var fuelSumBody = document.querySelector('#fuelSumTable tbody');
   fuelSumBody.innerHTML = '';
-  let totalStd = 0, totalActual = 0;
+  var totalStd = 0, totalActual = 0;
 
-  Object.values(fuelMap).sort((a,b)=>a.period.localeCompare(b.period)).forEach(s=>{
-    const actual = s.actualFuel || 0;
-    const diff = actual - s.stdFuel;
+  Object.values(fuelMap).sort(function(a,b){ return a.period.localeCompare(b.period); }).forEach(function(s){
+    var actual = s.actualFuel || 0;
+    var diff = actual - s.stdFuel;
     totalStd += s.stdFuel;
     totalActual += actual;
-    const diffClass = diff > 0 ? 'positive' : 'negative';
+    var diffClass = diff > 0 ? 'positive' : 'negative';
 
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${s.period}月结</td>
-      <td>${s.trips}</td>
-      <td>${s.stdFuel.toFixed(1)}</td>
-      <td>${actual.toFixed(1)}</td>
-      <td class="${diffClass}">${diff.toFixed(1)}</td>`;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + s.period + '月结</td>' +
+      '<td>' + s.trips + '</td>' +
+      '<td>' + s.stdFuel.toFixed(1) + '</td>' +
+      '<td>' + actual.toFixed(1) + '</td>' +
+      '<td class="' + diffClass + '">' + diff.toFixed(1) + '</td>';
     fuelSumBody.appendChild(tr);
   });
 
-  const overtimeByPeriod = {};
-  overtime.forEach(o=>{
-    const period = settlePeriod(o.date);
+  var overtimeByPeriod = {};
+  overtime.forEach(function(o){
+    var period = settlePeriod(o.date);
     overtimeByPeriod[period] = (overtimeByPeriod[period] || 0) + Number(o.amount);
   });
 
-  const fixedSubsidy = 200 + 50;
-  const totalDeduction = 560 + 140 + 35 + 310;
+  var fixedSubsidy = 200 + 50;
+  var totalDeduction = 560 + 140 + 35 + 310;
 
-  const periods = new Set();
-  Object.keys(periodTonWage).forEach(p=>periods.add(p));
-  Object.keys(overtimeByPeriod).forEach(p=>periods.add(p));
-  Object.keys(periodTrips).forEach(p=>periods.add(p));
+  var periods = {};
+  Object.keys(periodTonWage).forEach(function(p){ periods[p] = true; });
+  Object.keys(overtimeByPeriod).forEach(function(p){ periods[p] = true; });
+  Object.keys(periodTrips).forEach(function(p){ periods[p] = true; });
 
-  const payBody = document.querySelector('#payTable tbody');
+  var payBody = document.querySelector('#payTable tbody');
   payBody.innerHTML = '';
-  let totalGross = 0, totalNet = 0;
+  var totalGross = 0, totalNet = 0;
 
-  Array.from(periods).sort().forEach(period=>{
-    const tonAndSub = periodTonWage[period] || 0;
-    const ot = overtimeByPeriod[period] || 0;
-    const trips = periodTrips[period] || 0;
-    const bonus = getOverspeedBonus(trips);
-    const gross = tonAndSub + fixedSubsidy + ot + bonus;
-    const net = gross - totalDeduction;
+  Object.keys(periods).sort().forEach(function(period){
+    var tonAndSub = periodTonWage[period] || 0;
+    var ot = overtimeByPeriod[period] || 0;
+    var trips = periodTrips[period] || 0;
+    var bonus = getOverspeedBonus(trips);
+    var gross = tonAndSub + fixedSubsidy + ot + bonus;
+    var net = gross - totalDeduction;
     totalGross += gross;
     totalNet += net;
 
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${period}月结</td>
-      <td>${tonAndSub.toFixed(2)}</td>
-      <td>${fixedSubsidy.toFixed(2)}</td>
-      <td>${ot.toFixed(2)}</td>
-      <td>${bonus.toFixed(2)}</td>
-      <td><b>${gross.toFixed(2)}</b></td>
-      <td>-${totalDeduction.toFixed(2)}</td>
-      <td><b style="color:#d9363e">${net.toFixed(2)}</b></td>`;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + period + '月结</td>' +
+      '<td>' + tonAndSub.toFixed(2) + '</td>' +
+      '<td>' + fixedSubsidy.toFixed(2) + '</td>' +
+      '<td>' + ot.toFixed(2) + '</td>' +
+      '<td>' + bonus.toFixed(2) + '</td>' +
+      '<td><b>' + gross.toFixed(2) + '</b></td>' +
+      '<td>-' + totalDeduction.toFixed(2) + '</td>' +
+      '<td><b style="color:#d9363e">' + net.toFixed(2) + '</b></td>';
     payBody.appendChild(tr);
   });
 
   document.getElementById('totalBox').innerHTML =
-    `吨工资及路面补贴合计：<span class="big">${grandTonAndSubsidy.toFixed(2)} 元</span><br>
-     <b>应发工资合计：${totalGross.toFixed(2)} 元</b>　
-     <b>实发工资合计：${totalNet.toFixed(2)} 元</b><br>
-     标准油耗合计：<b>${totalStd.toFixed(1)} L</b>　
-     实际加油合计：<b>${totalActual.toFixed(1)} L</b>　
-     差值（实际-标准）：<b class="${totalActual - totalStd > 0 ? 'positive' : 'negative'}">${(totalActual - totalStd).toFixed(1)} L</b>
-     <div class="hint">计价方式：${calcType === 'load' ? '按装货重量' : '按卸货重量'}；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；加班费及超趟奖已按24号月结周期计入。</div>`;
+    '吨工资及路面补贴合计：<span class="big">' + grandTonAndSubsidy.toFixed(2) + ' 元</span><br>' +
+     '<b>应发工资合计：' + totalGross.toFixed(2) + ' 元</b>　' +
+     '<b>实发工资合计：' + totalNet.toFixed(2) + ' 元</b><br>' +
+     '标准油耗合计：<b>' + totalStd.toFixed(1) + ' L</b>　' +
+     '实际加油合计：<b>' + totalActual.toFixed(1) + ' L</b>　' +
+     '差值（实际-标准）：<b class="' + (totalActual - totalStd > 0 ? 'positive' : 'negative') + '">' + (totalActual - totalStd).toFixed(1) + ' L</b>' +
+     '<div class="hint">计价方式：' + (calcType === 'load' ? '按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；加班费及超趟奖已按24号月结周期计入。</div>';
 }
 
 document.getElementById('date').value = new Date().toISOString().slice(0,10);
