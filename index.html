@@ -14,6 +14,7 @@
   label{display:block;font-size:13px;color:#555;margin:8px 0 4px;height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   input,select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #ccc;border-radius:6px;font-size:15px;height:40px;line-height:24px;margin:0;vertical-align:middle;background:#fff}
   .remembered{background:#e8f7e8 !important;border-color:#8ccf8c !important;color:#1f6f1f;font-weight:600}
+  .editing-tip{background:#fff7e6;border:1px solid #ffd591;color:#ad4e00;padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:10px}
   .row{display:grid;gap:10px;margin-bottom:10px;align-items:end}
   .row-2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .row-4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -87,6 +88,8 @@
     <button onclick="showChangePass()">修改密码</button>
   </div>
 
+  <div id="workEditTip" class="editing-tip hidden">正在修改工作记录，改完点“保存修改”</div>
+
   <div class="row row-2">
     <div><label>车牌号</label><input type="text" id="plate" onchange="confirmPlateChange(this)" placeholder="如 浙A12345"></div>
     <div><label>驾驶员</label><input type="text" id="driver" onchange="confirmDriverChange(this)" placeholder="请输入姓名"></div>
@@ -125,7 +128,9 @@
     <div><label>卸货重量(吨)</label><input type="number" id="unloadTons" step="0.01" placeholder="如 30.20"></div>
   </div>
 
-  <button onclick="addRecord()">添加工作记录（默认1趟）</button>
+  <button id="workSubmitBtn" onclick="addRecord()">添加工作记录（默认1趟）</button>
+  <button class="hidden" id="workSaveBtn" onclick="saveWorkEdit()">保存修改</button>
+  <button class="gray hidden" id="workCancelBtn" onclick="cancelWorkEdit()">取消修改</button>
   <button onclick="loadAll()">刷新云端数据</button>
   <button class="red" onclick="clearAll()">清空全部（需三次确认）</button>
 
@@ -141,12 +146,15 @@
 
 <div class="box">
   <h2>加油记录录入</h2>
+  <div id="fuelEditTip" class="editing-tip hidden">正在修改加油记录，改完点“保存修改”</div>
   <div class="row row-3">
     <div><label>加油日期</label><input type="date" id="fuelDate"></div>
     <div><label>加油升数(L)</label><input type="number" id="fuelLiters" step="0.01" placeholder="如 320.5"></div>
     <div><label>备注</label><input type="text" id="fuelNote" placeholder="如 中石化/车牌"></div>
   </div>
-  <button class="orange" onclick="addFuel()">添加加油记录</button>
+  <button id="fuelSubmitBtn" class="orange" onclick="addFuel()">添加加油记录</button>
+  <button id="fuelSaveBtn" class="green hidden" onclick="saveFuelEdit()">保存修改</button>
+  <button id="fuelCancelBtn" class="gray hidden" onclick="cancelFuelEdit()">取消修改</button>
 </div>
 
 <div class="box">
@@ -250,11 +258,14 @@
 
 <div class="box">
   <h2>加班费/超趟奖录入（按24号月结周期）</h2>
+  <div id="otEditTip" class="editing-tip hidden">正在修改加班费记录，改完点“保存修改”</div>
   <div class="row row-2">
     <div><label>加班日期（所属月结周期自动识别）</label><input type="date" id="overtimeDate"></div>
     <div><label>加班费金额（元）</label><input type="number" id="overtimeAmount" step="0.01" placeholder="如 343"></div>
   </div>
-  <button class="orange" onclick="addOvertime()">添加加班费记录</button>
+  <button id="otSubmitBtn" class="orange" onclick="addOvertime()">添加加班费记录</button>
+  <button id="otSaveBtn" class="green hidden" onclick="saveOvertimeEdit()">保存修改</button>
+  <button id="otCancelBtn" class="gray hidden" onclick="cancelOvertimeEdit()">取消修改</button>
   <p class="hint">超趟奖参考等级：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元；以上仅为参考等级，实际奖励请以手动录入的加班费和超趟奖金额为准。</p>
 </div>
 
@@ -292,6 +303,10 @@ var currentPhone = localStorage.getItem(AUTH_KEY) || '';
 var currentPass = localStorage.getItem(PASS_KEY) || '';
 var isAdmin = localStorage.getItem(IS_ADMIN_KEY) === '1';
 
+var editingWorkId = null;
+var editingFuelId = null;
+var editingOtId = null;
+
 function userKey(base){ return base + '_' + (currentPhone || 'guest'); }
 
 var workData = [];
@@ -317,6 +332,7 @@ function loadUserPrefs(){
 }
 
 function syncInputsFromPrefs(){
+  if(editingWorkId !== null) return;
   document.getElementById('plate').value = lastPlate || '';
   document.getElementById('driver').value = lastDriver || '';
   document.getElementById('tank').value = lastTank || '39';
@@ -384,9 +400,10 @@ function updateRememberedStyles(){
 }
 
 function confirmTankChange(sel){
+  if(editingWorkId !== null) return;
   var newVal = sel.value;
   if(newVal === lastTank) return;
-  var ok = confirm('确认把默认罐体从 ' + lastTank + '方 改成 ' + newVal + '方 吗？\n确认后以后默认都按 ' + newVal + '方计算，可随时再改。');
+  var ok = confirm('确认把默认罐体从 ' + lastTank + '方 改成 ' + newVal + '方 吗？');
   if(!ok){ sel.value = lastTank; return; }
   lastTank = newVal;
   if(currentPhone) localStorage.setItem(userKey('hengyi_last_tank'), newVal);
@@ -396,10 +413,11 @@ function confirmTankChange(sel){
 }
 
 function confirmPlateChange(inp){
+  if(editingWorkId !== null) return;
   var newVal = inp.value.trim();
   if(newVal === lastPlate) return;
   if(!lastPlate){ lastPlate = newVal; if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal); saveCloudPrefs(); updateRememberedStyles(); return; }
-  var ok = confirm('确认把默认车牌从 “' + lastPlate + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新车牌，可随时再改。');
+  var ok = confirm('确认把默认车牌从 “' + lastPlate + '” 改成 “' + newVal + '” 吗？');
   if(!ok){ inp.value = lastPlate; return; }
   lastPlate = newVal;
   if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
@@ -409,10 +427,11 @@ function confirmPlateChange(inp){
 }
 
 function confirmDriverChange(inp){
+  if(editingWorkId !== null) return;
   var newVal = inp.value.trim();
   if(newVal === lastDriver) return;
   if(!lastDriver){ lastDriver = newVal; if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal); saveCloudPrefs(); updateRememberedStyles(); return; }
-  var ok = confirm('确认把默认驾驶员从 “' + lastDriver + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新驾驶员，可随时再改。');
+  var ok = confirm('确认把默认驾驶员从 “' + lastDriver + '” 改成 “' + newVal + '” 吗？');
   if(!ok){ inp.value = lastDriver; return; }
   lastDriver = newVal;
   if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
@@ -432,7 +451,6 @@ async function doLogin(){
   var data = res.data;
   var row = Array.isArray(data) ? data[0] : data;
   var ok = row && (row.success === true || row.ok === true || row.phone);
-
   if(!ok){ alert((row && (row.msg || row.message)) || '账号或密码错误'); return; }
 
   currentPhone = row.phone || phone;
@@ -483,10 +501,7 @@ async function showChangePass(){
   if(!oldPass || !newPass){ alert('旧密码和新密码都要填'); return; }
 
   var res = await dbClient.rpc('change_password', {
-    p_phone: currentPhone,
-    p_old: oldPass,
-    p_new: newPass,
-    p_new_password: newPass
+    p_phone: currentPhone, p_old: oldPass, p_new: newPass, p_new_password: newPass
   });
   if(res.error){ alert('修改失败：' + res.error.message); return; }
   var data = res.data;
@@ -519,7 +534,6 @@ async function checkLoginOnLoad(){
   var data = res.data;
   var row = Array.isArray(data) ? data[0] : data;
   var ok = !res.error && row && (row.success === true || row.ok === true || row.phone);
-
   if(!ok){
     localStorage.removeItem(AUTH_KEY);
     localStorage.removeItem(PASS_KEY);
@@ -585,6 +599,63 @@ async function loadAll(){
   }
 }
 
+function showWorkEditMode(id){
+  editingWorkId = id;
+  document.getElementById('workEditTip').classList.remove('hidden');
+  document.getElementById('workSubmitBtn').classList.add('hidden');
+  document.getElementById('workSaveBtn').classList.remove('hidden');
+  document.getElementById('workCancelBtn').classList.remove('hidden');
+}
+
+function cancelWorkEdit(){
+  editingWorkId = null;
+  document.getElementById('workEditTip').classList.add('hidden');
+  document.getElementById('workSubmitBtn').classList.remove('hidden');
+  document.getElementById('workSaveBtn').classList.add('hidden');
+  document.getElementById('workCancelBtn').classList.add('hidden');
+  syncInputsFromPrefs();
+}
+
+function editRecord(id){
+  var r = workData.find(function(x){ return x.id === id; });
+  if(!r) return;
+  showWorkEditMode(id);
+  document.getElementById('date').value = r.date || '';
+  document.getElementById('tank').value = r.tank || '39';
+  document.getElementById('from').value = r.from || '逸盛';
+  document.getElementById('to').value = r.to || '高新';
+  document.getElementById('plate').value = r.plate || '';
+  document.getElementById('driver').value = r.driver || '';
+  document.getElementById('loadTons').value = r.loadTons || '';
+  document.getElementById('unloadTons').value = r.unloadTons || '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function saveWorkEdit(){
+  if(editingWorkId === null){ return; }
+  var date = document.getElementById('date').value;
+  var tank = document.getElementById('tank').value;
+  var from = document.getElementById('from').value;
+  var to = document.getElementById('to').value;
+  var plate = document.getElementById('plate').value.trim();
+  var driver = document.getElementById('driver').value.trim();
+  var loadTons = parseFloat(document.getElementById('loadTons').value) || 0;
+  var unloadTons = parseFloat(document.getElementById('unloadTons').value) || 0;
+
+  if(!date){ alert('请选择日期'); return; }
+  if(loadTons <= 0 && unloadTons <= 0){ alert('装货或卸货重量至少填一个'); return; }
+
+  var res = await dbClient.from('work_records').update({
+    date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
+    load_tons: loadTons, unload_tons: unloadTons
+  }).eq('id', editingWorkId);
+  if(res.error){ alert('修改失败：' + res.error.message); return; }
+
+  alert('修改成功');
+  cancelWorkEdit();
+  await loadAll();
+}
+
 async function addRecord(){
   var date = document.getElementById('date').value;
   var tank = document.getElementById('tank').value;
@@ -637,38 +708,44 @@ async function delRecord(id){
   await loadAll();
 }
 
-async function editRecord(id){
-  var r = workData.find(function(x){ return x.id === id; });
-  if(!r){ return; }
-  var newDate = prompt('修改日期（YYYY-MM-DD）：', r.date);
-  if(newDate === null) return;
-  var newTank = prompt('修改罐体（39或45）：', r.tank);
-  if(newTank === null) return;
-  var newFrom = prompt('修改装货单位（逸盛/新材料）：', r.from);
-  if(newFrom === null) return;
-  var newTo = prompt('修改卸货单位（高新/聚合物/双兔/逸通/恒鸣）：', r.to);
-  if(newTo === null) return;
-  var newPlate = prompt('修改车牌号：', r.plate || '');
-  if(newPlate === null) return;
-  var newDriver = prompt('修改驾驶员：', r.driver || '');
-  if(newDriver === null) return;
-  var newLoad = prompt('修改装货重量(吨)：', r.loadTons);
-  if(newLoad === null) return;
-  var newUnload = prompt('修改卸货重量(吨)：', r.unloadTons);
-  if(newUnload === null) return;
+function editFuel(id){
+  var f = fuelData.find(function(x){ return x.id === id; });
+  if(!f) return;
+  editingFuelId = id;
+  document.getElementById('fuelEditTip').classList.remove('hidden');
+  document.getElementById('fuelSubmitBtn').classList.add('hidden');
+  document.getElementById('fuelSaveBtn').classList.remove('hidden');
+  document.getElementById('fuelCancelBtn').classList.remove('hidden');
+  document.getElementById('fuelDate').value = f.date || '';
+  document.getElementById('fuelLiters').value = f.liters || '';
+  document.getElementById('fuelNote').value = f.note || '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
 
-  var res = await dbClient.from('work_records').update({
-    date: newDate.trim(),
-    tank: String(newTank).trim(),
-    from_place: newFrom.trim(),
-    to_place: newTo.trim(),
-    plate: newPlate.trim(),
-    driver: newDriver.trim(),
-    load_tons: parseFloat(newLoad) || 0,
-    unload_tons: parseFloat(newUnload) || 0
-  }).eq('id', id);
+function cancelFuelEdit(){
+  editingFuelId = null;
+  document.getElementById('fuelEditTip').classList.add('hidden');
+  document.getElementById('fuelSubmitBtn').classList.remove('hidden');
+  document.getElementById('fuelSaveBtn').classList.add('hidden');
+  document.getElementById('fuelCancelBtn').classList.add('hidden');
+  document.getElementById('fuelDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('fuelLiters').value = '';
+  document.getElementById('fuelNote').value = '';
+}
+
+async function saveFuelEdit(){
+  if(editingFuelId === null){ return; }
+  var date = document.getElementById('fuelDate').value;
+  var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
+  var note = document.getElementById('fuelNote').value.trim();
+  if(!date || liters <= 0){ alert('请填写加油日期和升数'); return; }
+
+  var res = await dbClient.from('fuel_records').update({
+    date: date, liters: liters, note: note
+  }).eq('id', editingFuelId);
   if(res.error){ alert('修改失败：' + res.error.message); return; }
   alert('修改成功');
+  cancelFuelEdit();
   await loadAll();
 }
 
@@ -696,23 +773,41 @@ async function delFuel(id){
   await loadAll();
 }
 
-async function editFuel(id){
-  var f = fuelData.find(function(x){ return x.id === id; });
-  if(!f){ return; }
-  var newDate = prompt('修改加油日期（YYYY-MM-DD）：', f.date);
-  if(newDate === null) return;
-  var newLiters = prompt('修改加油升数(L)：', f.liters);
-  if(newLiters === null) return;
-  var newNote = prompt('修改备注：', f.note || '');
-  if(newNote === null) return;
+function editOvertime(id){
+  var o = overtimeData.find(function(x){ return x.id === id; });
+  if(!o) return;
+  editingOtId = id;
+  document.getElementById('otEditTip').classList.remove('hidden');
+  document.getElementById('otSubmitBtn').classList.add('hidden');
+  document.getElementById('otSaveBtn').classList.remove('hidden');
+  document.getElementById('otCancelBtn').classList.remove('hidden');
+  document.getElementById('overtimeDate').value = o.date || '';
+  document.getElementById('overtimeAmount').value = o.amount || '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
 
-  var res = await dbClient.from('fuel_records').update({
-    date: newDate.trim(),
-    liters: parseFloat(newLiters) || 0,
-    note: newNote.trim()
-  }).eq('id', id);
+function cancelOvertimeEdit(){
+  editingOtId = null;
+  document.getElementById('otEditTip').classList.add('hidden');
+  document.getElementById('otSubmitBtn').classList.remove('hidden');
+  document.getElementById('otSaveBtn').classList.add('hidden');
+  document.getElementById('otCancelBtn').classList.add('hidden');
+  document.getElementById('overtimeDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('overtimeAmount').value = '';
+}
+
+async function saveOvertimeEdit(){
+  if(editingOtId === null){ return; }
+  var date = document.getElementById('overtimeDate').value;
+  var amount = parseFloat(document.getElementById('overtimeAmount').value) || 0;
+  if(!date || amount <= 0){ alert('请选择加班日期并填写金额'); return; }
+
+  var res = await dbClient.from('overtime_records').update({
+    date: date, amount: amount
+  }).eq('id', editingOtId);
   if(res.error){ alert('修改失败：' + res.error.message); return; }
   alert('修改成功');
+  cancelOvertimeEdit();
   await loadAll();
 }
 
@@ -736,23 +831,6 @@ async function delOvertime(id){
   if(!confirm('确认删除这条加班费记录吗？')) return;
   var res = await dbClient.from('overtime_records').delete().eq('id', id);
   if(res.error){ alert('删除失败：' + res.error.message); return; }
-  await loadAll();
-}
-
-async function editOvertime(id){
-  var o = overtimeData.find(function(x){ return x.id === id; });
-  if(!o){ return; }
-  var newDate = prompt('修改加班日期（YYYY-MM-DD）：', o.date);
-  if(newDate === null) return;
-  var newAmount = prompt('修改金额(元)：', o.amount);
-  if(newAmount === null) return;
-
-  var res = await dbClient.from('overtime_records').update({
-    date: newDate.trim(),
-    amount: parseFloat(newAmount) || 0
-  }).eq('id', id);
-  if(res.error){ alert('修改失败：' + res.error.message); return; }
-  alert('修改成功');
   await loadAll();
 }
 
@@ -863,8 +941,8 @@ function render(){
     tr.innerHTML = '<td>' + f.date + '</td>' +
       '<td>' + Number(f.liters).toFixed(2) + '</td>' +
       '<td>' + (f.note || '-') + '</td>' +
-      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editFuel(' + f.id + ')">改</button>' +
-      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delFuel(' + f.id + ')">删</button></td>';
+      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editFuel(' + f.id + ')">编辑</button>' +
+      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delFuel(' + f.id + ')">删除</button></td>';
     fuelBody.appendChild(tr);
   });
 
@@ -883,8 +961,8 @@ function render(){
       '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + stdFuel.toFixed(1) + '</td>' +
-      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">改</button>' +
-      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删</button></td>';
+      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">编辑</button>' +
+      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删除</button></td>';
     tbody.appendChild(tr);
   });
 
@@ -895,8 +973,8 @@ function render(){
     tr.innerHTML = '<td>' + o.date + '</td>' +
       '<td>' + settlePeriod(o.date) + '月结</td>' +
       '<td>' + Number(o.amount).toFixed(2) + '</td>' +
-      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOvertime(' + o.id + ')">改</button>' +
-      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOvertime(' + o.id + ')">删</button></td>';
+      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOvertime(' + o.id + ')">编辑</button>' +
+      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOvertime(' + o.id + ')">删除</button></td>';
     otBody.appendChild(tr);
   });
 
@@ -1026,7 +1104,7 @@ function render(){
      '标准油耗合计：<b>' + totalStd.toFixed(1) + ' L</b>　' +
      '实际加油合计：<b>' + totalActual.toFixed(1) + ' L</b>　' +
      '差值（标准-实际）：<b class="' + totalDiffClass + '">' + totalDiff.toFixed(1) + ' L</b>' +
-     '<div class="hint">计价方式：' + (calcType === 'load' ? '按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；。</div>';
+     '<div class="hint">计价方式：' + (calcType === 'load' ? '按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元。</div>';
 }
 
 document.getElementById('date').value = new Date().toISOString().slice(0,10);
