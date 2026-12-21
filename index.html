@@ -1,571 +1,988 @@
 <!DOCTYPE html>
-<html lang=“zh-CN”>
+<html lang="zh-CN">
 <head>
-<meta charset=“UTF-8”>
-<meta name=“viewport” content=“width=device-width，initial-scale=1”>
-<title>浙江恒逸物流有限公司 - PTA吨工资及油耗统计</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTA 吨工资及油耗统计</title>
 <style>
-body{font-family：“Microsoft YaHei”，Arial，无衬线;margin：16px;背景：#f5f6f8;color：#222}
-.box{background：#fff;border-radius：10px;填充：16px;margin-bottom：14px;box-shadow：0 2px 8px rgba（0,0,0，.06）}
-h1{font-size：20px;文本对齐：置中;margin：0 0 14px;letter-spacing：1px}
-h2{font-size：18px;margin：0 0 12px}
-h3{font-size：16px;margin：14px 0 6px}
-label{display：block;font-size：13px;颜色：#555;margin：8px 0 4px;高度：18px;线高：18px;white-space：nowrap;溢出：隐藏;text-overflow：ellipsis}
-
-输入，select{
-width：100%;
-框大小：border-box;
-padding：8px 10px;
-border：1px 实心 #ccc;
-border-radius：6px;
-font-size：15px;
-height：40px;
-line-height：24px;
-margin：0;
-vertical-align：middle;
-background：#fff;
-}
-
-.remembered{
-background：#e8f7e8 ！important;
-border-color：#8ccf8c ！important;
-color：#1f6f1f;
-font-weight：600;
-}
-
-.row{display：grid;间隙：10像素;margin-bottom：10px;align-items：end}
-.row-2{grid-template-columns：repeat（2，minmax（0,1fr））}
-.row-4{grid-template-columns：repeat（4，minmax（0,1fr））}
-.row-3{grid-template-columns：repeat（3，minmax（0,1fr））}
-.row > div{min-width：0}
-
-button{padding：10px 16px;border：0;border-radius：6px;背景：#1677ff;颜色：#fff;font-size：15px;光标：指针;margin-right：8px;margin-top：10px}
-button.gray{background：#666}
-button.red{background：#d9363e}
-button.green{background：#389e0d}
-button.orange{background：#fa8c16}
-table{width：100%;border-collapse：collapse;font-size：14px;margin-top：10px}
-th，td{border：1px 实心 #ddd;padding：6px;文本对齐：中心}
-th{background：#f0f3f7}
-.sum{font-size：15px;line-height：1.9}
-.big{font-size：20px;font-weight：bold;color：#d9363e}
-.hint{font-size：12px;颜色：#888;line-height：1.6}
-.negative{color：#389e0d}
-.positive{color：#d9363e}
-
-@media （max-width：600px）{
-.row-4{grid-template-columns：repeat（2，minmax（0,1fr））}
-.row-3{grid-template-columns：repeat（2，minmax（0,1fr））}
-.row-3 > div：last-child{grid-column：1 / -1}
-}
+  body{font-family:"Microsoft YaHei",Arial,sans-serif;margin:16px;background:#f5f6f8;color:#222}
+  .box{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  h1{font-size:20px;text-align:center;margin:0 0 14px;letter-spacing:1px}
+  h2{font-size:18px;margin:0 0 12px}
+  h3{font-size:16px;margin:14px 0 6px}
+  label{display:block;font-size:13px;color:#555;margin:8px 0 4px;height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  input,select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #ccc;border-radius:6px;font-size:15px;height:40px;line-height:24px;margin:0;vertical-align:middle;background:#fff}
+  .remembered{background:#e8f7e8 !important;border-color:#8ccf8c !important;color:#1f6f1f;font-weight:600}
+  .row{display:grid;gap:10px;margin-bottom:10px;align-items:end}
+  .row-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .row-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .row > div{min-width:0}
+  button{padding:10px 16px;border:0;border-radius:6px;background:#1677ff;color:#fff;font-size:15px;cursor:pointer;margin-right:8px;margin-top:10px}
+  button.gray{background:#666}
+  button.red{background:#d9363e}
+  button.green{background:#389e0d}
+  button.orange{background:#fa8c16}
+  button.small{padding:4px 8px;font-size:12px;margin:0}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+  th,td{border:1px solid #ddd;padding:6px;text-align:center}
+  th{background:#f0f3f7}
+  .sum{font-size:15px;line-height:1.9}
+  .big{font-size:20px;font-weight:bold;color:#d9363e}
+  .hint{font-size:12px;color:#888;line-height:1.6}
+  .negative{color:#389e0d}
+  .positive{color:#d9363e}
+  #loginBox{max-width:460px;margin:40px auto;background:#fff;border-radius:10px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  #loginBox h1{font-size:20px;text-align:center}
+  .hidden{display:none}
+  .login-tabs{display:flex;gap:8px;margin:12px 0}
+  .login-tabs button{flex:1;margin:0}
+  .login-panel{display:none}
+  .login-panel.active{display:block}
+  #loginMsg{margin-top:12px;font-size:14px;color:#d9363e;min-height:20px;line-height:1.5;word-break:break-all}
+  #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#222;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;max-width:90%;display:none;box-shadow:0 4px 12px rgba(0,0,0,.25);line-height:1.5;word-break:break-all}
+  #toast.err{background:#d9363e}
+  #toast.ok{background:#237804}
+  #modalMask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9998;display:none;align-items:center;justify-content:center;padding:16px}
+  #modalBox{background:#fff;border-radius:10px;padding:20px;max-width:420px;width:100%;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  #modalBox p{font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-all;margin:0 0 14px}
+  .modal-actions{text-align:right}
+  @media (max-width:600px){
+    .row-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .row-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .row-3 > div:last-child{grid-column:1 / -1}
+  }
 </style>
 </head>
 <body>
 
-<div class=“box”>
-<h1>浙江恒逸物流有限公司</h1>
-<h2>每日工作记录（PTA ·24号月结）</h2>
+<div id="toast"></div>
 
-<div class=“row row-2”>
-<div>
-<label>车牌号</label>
-<input type=“text” id=“plate” onchange=“confirmPlateChange（this）” 占位符=“如 engA12345”
-> </div>
-<div>
-<label>驾驶员<label>
-<input type=“text” id=“driver” onchange=“confirmDriverChange（t）his）“ 占位符=”请输入姓名“>
-</div>
+<div id="modalMask">
+  <div id="modalBox">
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button class="gray" id="modalCancel" onclick="closeModal(false)">取消</button>
+      <button id="modalOk" onclick="closeModal(true)">确认</button>
+    </div>
+  </div>
 </div>
 
-<div class=”row row-2“>
-<div>
-<label>日期</label>
-<input type=”date“ id=”date“>
-</div>
-<div>
-<label>罐体</label>
-<select id=”tank“ onchange=”confirmTankChange（this）“>
-<option value=”39“>39方（小罐）</option>
-<option value=“45”>45方（大罐）</option>
-</select>
-</div>
+<div id="loginBox">
+  <h1>PTA 吨工资及油耗统计</h1>
+  <div class="login-tabs">
+    <button onclick="switchLoginTab('login')" id="tabBtnLogin">登录</button>
+    <button class="gray" onclick="switchLoginTab('register')" id="tabBtnRegister">注册</button>
+  </div>
+
+  <div id="panelLogin" class="login-panel active">
+    <label>手机号</label>
+    <input type="tel" id="loginPhone" autocomplete="off" placeholder="请输入手机号">
+    <label>密码</label>
+    <input type="password" id="loginPassword" autocomplete="off" placeholder="请输入密码">
+    <button onclick="doLogin()">登录</button>
+  </div>
+
+  <div id="panelRegister" class="login-panel">
+    <label>手机号</label>
+    <input type="tel" id="regPhone" autocomplete="off" placeholder="请输入手机号">
+    <label>姓名</label>
+    <input type="text" id="regName" autocomplete="off" placeholder="请输入姓名">
+    <label>密码</label>
+    <input type="password" id="regPassword" autocomplete="off" placeholder="请输入密码">
+    <button onclick="doRegister()">注册</button>
+  </div>
+
+  <div id="loginMsg"></div>
 </div>
 
-<div class=“row row-2”>
-<div>
-<label>装货单位</label>
-<select id=“from”
-<>option value=“逸盛”>逸盛</option>
-<option value=“新材料”>新材料</option>
-</select>
-</div>
-<div>
-<label>卸货单位</label>
-<select id=“to”
-<>option value=“高新”>高新</option>
-<option value=“聚合物”>聚合物</option>
-<option value=“逸通”>逸通</option>
-<option value=“双兔”>双兔</option>
-<option value=“恒鸣”>恒鸣</option>
-</select>
-</div>
+<div id="appArea" class="hidden">
+
+<div class="box">
+  <h1>PTA 吨工资及油耗统计</h1>
+  <h2>每日工作记录（24号月结）</h2>
+  <div style="margin-bottom:10px">
+    当前登录：<b id="currentUserText"></b>
+    <button class="gray" onclick="doLogout()">退出登录</button>
+  </div>
+
+  <div class="row row-2">
+    <div>
+      <label>车牌号</label>
+      <input type="text" id="plate" onchange="confirmPlateChange(this)" placeholder="如 浙A12345">
+    </div>
+    <div>
+      <label>驾驶员</label>
+      <input type="text" id="driver" onchange="confirmDriverChange(this)" placeholder="请输入姓名">
+    </div>
+  </div>
+
+  <div class="row row-2">
+    <div>
+      <label>日期</label>
+      <input type="date" id="date">
+    </div>
+    <div>
+      <label>罐体</label>
+      <select id="tank" onchange="confirmTankChange(this)">
+        <option value="39">39方（小罐）</option>
+        <option value="45">45方（大罐）</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row row-2">
+    <div>
+      <label>装货单位</label>
+      <select id="from" onchange="saveFrom(this.value)">
+        <option value="逸盛">逸盛</option>
+        <option value="新材料">新材料</option>
+      </select>
+    </div>
+    <div>
+      <label>卸货单位</label>
+      <select id="to" onchange="saveTo(this.value)">
+        <option value="高新">高新</option>
+        <option value="聚合物">聚合物</option>
+        <option value="双兔">双兔</option>
+        <option value="逸通">逸通</option>
+        <option value="恒鸣">恒鸣</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row row-2">
+    <div>
+      <label>装货重量(吨)</label>
+      <input type="number" id="loadTons" step="0.01" placeholder="如 30.50">
+    </div>
+    <div>
+      <label>卸货重量(吨)</label>
+      <input type="number" id="unloadTons" step="0.01" placeholder="如 30.20">
+    </div>
+  </div>
+
+  <button onclick="addRecord()">添加工作记录（默认1趟）</button>
+  <button onclick="loadAll()">刷新云端数据</button>
+  <button class="red" onclick="startClearAll()">清空全部（需三次确认）</button>
+
+  <p class="hint">
+    月结周期：上月25日～本月24日。<br>
+    每提交一次算1趟；一天两趟就提交两次，明细分开显示。<br>
+    补贴仅“逸盛”发车按趟：高新+20、双兔+20、聚合物+10；新材料无补贴。<br>
+    油耗基准：39方每趟比45方多3升（即45方=39方−3升）。<br>
+    车牌、驾驶员、罐体首次选定后自动记住（框会变绿），修改时会确认；装货单位和卸货单位首次选择后自动记住，后续直接改。<br>
+    固定补贴：租房200、通讯50（合计250/月结周期），扣减手动填写。<br>
+    五险一金个人扣款：养老560、医疗140、失业35、公积金310（合计1045）。<br>
+    超趟奖：按当月总趟数，37趟+300、41趟+600、44趟+800。<br>
+    普通司机只能看/删自己的数据；管理员看全部。
+  </p>
 </div>
 
-<div class=“row row-2”>
-<div>
-<label>装货重量（吨）</label>
-<input type=“number” id=“loadTons” step=“0.01” 占位符=“如 30.50”>
-</div>
-<div>
-<label>卸货重量（吨）</label>
-<input type=“number” id=“unloadTons” step=“0.01” 占位符=“如30.20“>
-</div>
-</div>
-
-<button onclick=”addRecord（）“>添加工作记录（默认1趟）</button>
-<button 类=”gray“ onclick=”exportData（）“>导出备份</button>
-<button 类=”green“ onclick=”document.getElementById（'importFile'）.click（）“>导入备份</button>
-<input type=”file“ id=”importFile“ accept=”.json“ style=”display：none“ onchange=”importData（event）“>
-<button class=”red“ onclick=”clearAll（）“>清空全部（需三次确认）</button>
-
-<p class=”hint“>
-月结周期：上月25日~本月24日。<br>
-每提交一次算1趟;一天两趟就提交两次，明细分开显示。<br>
-补贴仅“逸盛”发车按趟：高新+20、双兔+20、聚合物+10;新材料无补贴。<br>
-油耗基准：39方每趟比45方多3升（即45方=39方−3升）。<br>
-罐体、车牌、驾驶员首次选定后自动记住（框会变绿），修改时都会弹窗确认。<br>
-固定补贴：租房200、通讯50;五险一金个人扣款：养老560、医疗140、失业35、公积金310。加班费按24号月结周期录入，正常343元/天。
-</p>
+<div class="box">
+  <h2>加油记录录入</h2>
+  <div class="row row-3">
+    <div>
+      <label>加油日期</label>
+      <input type="date" id="fuelDate">
+    </div>
+    <div>
+      <label>加油升数(L)</label>
+      <input type="number" id="fuelLiters" step="0.01" placeholder="如 320.5">
+    </div>
+    <div>
+      <label>备注</label>
+      <input type="text" id="fuelNote" placeholder="如 中石化/车牌">
+    </div>
+  </div>
+  <button class="orange" onclick="addFuel()">添加加油记录</button>
 </div>
 
-<div class=“box”>
-<h2>吨工资标准对照表标准（39方 / 45方）</h2>
-<table>
-<thead>
-<tr>
-<th>罐体<th><th>月趟数</th><th>高新<><th>聚合物</th><th>双兔<th><th>恒鸣</th><th>逸通</th>
-</tr>
-</thead>
-<tbody>
-<tr><td rowspan=“2”>39方（小罐）</td><td>≥34趟</td><td>12.6</td><td>12.6</td><td>12.6</td><td>11.7</td><td>12.2</td></tr>
-<tr><td><34趟</td><td>11.4</td><td>11.4</td><td>11.4</td><td>10.5</td><td>11.0</td></tr>
-<tr><td rowspan=“2”>45方（大罐）</td><td>≥34趟</td><td>12.0</td><td>12.0</td><td>12.0</td><td>11.2</td><td>11.6</td></tr>
-<tr><td><34趟</td><td>10.9</td><td>10.9</td><td>10.9</td><td>10.1</td><td>10.5</td></tr>
-</tbody>
-</table>
+<div class="box">
+  <h2>加油明细</h2>
+  <table id="fuelTable">
+    <thead>
+      <tr><th>加油日期</th><th>升数(L)</th><th>备注</th><th>操作</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
 </div>
 
-<div class=“box”>
-<h2>加油记录录入</h2>
-<div class=“row row-3”>
-<div>
-<label>加油日期</label>
-<input type=“date” id=“fuelDate”>
-</div>
-<div>
-<label>加油升数（L）</label>
-<input type=“number” id=“fuelLiters” step=“0.01” 占位符=“如 320.5”>
-</div>
-<div>
-<label>备注</label>
-<input type=“text” id=“fuelNote” 占位符=“如 中石化/车牌”>
-</div>
-</div>
-<button class=“orange” onclick=“addFuel（）”>添加加油记录</button>
-</div>
-
-<div class=“box”>
-<h2>加油明细</h2>
-<table id=“fuelTable”>
-<thead>
-<tr><th>加油日期</th><th>升数（L）</th><th>备注</th><th>操作</th></tr>
-thead>
-<tbody></tbody>
-</table>
+<div class="box">
+  <h2>标准油耗对照表（每趟固定）</h2>
+  <table>
+    <thead>
+      <tr><th>装货单位</th><th>卸货单位</th><th>39方（小罐）</th><th>45方（大罐）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td rowspan="5">逸盛</td><td>高新</td><td>94 L</td><td>91 L</td></tr>
+      <tr><td>聚合物</td><td>94 L</td><td>91 L</td></tr>
+      <tr><td>双兔</td><td>93 L</td><td>90 L</td></tr>
+      <tr><td>逸通</td><td>89 L</td><td>86 L</td></tr>
+      <tr><td>恒鸣</td><td>84 L</td><td>81 L</td></tr>
+      <tr><td rowspan="5">新材料</td><td>高新</td><td>88 L</td><td>85 L</td></tr>
+      <tr><td>聚合物</td><td>88 L</td><td>85 L</td></tr>
+      <tr><td>双兔</td><td>87 L</td><td>84 L</td></tr>
+      <tr><td>逸通</td><td>83 L</td><td>80 L</td></tr>
+      <tr><td>恒鸣</td><td>79 L</td><td>76 L</td></tr>
+    </tbody>
+  </table>
 </div>
 
-<div class=“box”>
-<h2>标准油耗对照表（每趟固定）</h2>
-<table>
-<thead>
-<tr>
-<th>装货单位</th><th>卸货单位</th><th>39方（小罐）</th><th>45方（大罐）<th>
-</tr>
-</thead>
-<tbody>
-<tr><td rowspan=“5”>逸盛</td><td>高新</td><td>94 L</td><td>91 L</td></tr>
-<tr><td>聚合物</td><td>94 L<td><td>91 L<td></tr>
-<tr><td>双兔</td><td>93 L</td><td>90 L</td></tr>
-<tr><td>恒鸣</td><td>84 L</td><td>81 L</td></tr>
-<tr><td>逸通</td><td>89 L</td><td>86 L</td></tr>
-<tr><td rowspan=“5”>新材料</td><td>高新</td><td>88 L</td><td>85 L</td></tr>
-<tr><td>聚合物</td><td>88 L</td><td>85 L</td></tr>
-<tr><td>双兔</td><td>87 L</td><td>84 L</td></tr>
-<tr><td>恒鸣</td><td>79 L</td><td>;76 L</td></tr>
-<tr><td>逸通</td><td>83 L</td><td>80 L</td></tr>
-</tbody>
-</table>
+<div class="box">
+  <h2>工作明细</h2>
+  <div style="margin-bottom:10px">
+    <label style="display:inline-block;margin-right:8px">查看月结周期</label>
+    <select id="periodFilter" onchange="render()" style="width:auto;display:inline-block">
+      <option value="current">当前月结周期</option>
+      <option value="all">全部</option>
+    </select>
+  </div>
+  <table id="detailTable">
+    <thead>
+      <tr>
+        <th>序号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
+        <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th><th>操作</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
 </div>
 
-<div class=“box”>
-<h2>工作明细</h2>
-<table id=“detailTable”>
-<thead>
-<tr>
-<th>序号</th><th>日期</th><th>罐体<th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>>
-<装货重量<th><th>卸货重量<th><th>本趟标准油耗（L）<th><th>操作</th>
-</tr>
-</thead>
-<tbody></tbody>
-</table>
+<div class="box">
+  <h2>吨工资标准对照表（39方 / 45方）</h2>
+  <table>
+    <thead>
+      <tr><th>罐体</th><th>月趟数</th><th>高新</th><th>聚合物</th><th>双兔</th><th>逸通</th><th>恒鸣</th></tr>
+    </thead>
+    <tbody>
+      <tr><td rowspan="2">39方（小罐）</td><td>≥34趟</td><td>12.6</td><td>12.6</td><td>12.6</td><td>12.2</td><td>11.7</td></tr>
+      <tr><td>&lt;34趟</td><td>11.4</td><td>11.4</td><td>11.4</td><td>11.0</td><td>10.5</td></tr>
+      <tr><td rowspan="2">45方（大罐）</td><td>≥34趟</td><td>12.0</td><td>12.0</td><td>12.0</td><td>11.6</td><td>11.2</td></tr>
+      <tr><td>&lt;34趟</td><td>10.9</td><td>10.9</td><td>10.9</td><td>10.5</td><td>10.1</td></tr>
+    </tbody>
+  </table>
 </div>
 
-<div class=“box”>
-<h2>吨工资汇总（按24号月结）</h2>
-<label style=“display：inline;margin-right：12px“>
-<input type=”radio“ name=”calcType“ value=”load“ checked onchange=”render（）“ style=”width：auto“> 按装货重量算
-</label>
-<label style=”display：inline“>
-<input type=”radio“ name=”calcType“ value=”unload“ onchange=”render（）“ style=”width：auto“> 按卸货重量算
-</label>
+<div class="box">
+  <h2>吨工资汇总（按24号月结）</h2>
+  <label style="display:inline;margin-right:12px">
+    <input type="radio" name="calcType" value="load" checked onchange="render()" style="width:auto"> 按装货重量算
+  </label>
+  <label style="display:inline">
+    <input type="radio" name="calcType" value="unload" onchange="render()" style="width:auto"> 按卸货重量算
+  </label>
 
-<h3>吨工资汇总</h3>
-<table id=”sumTable“>
-<thead>
-<tr>
-<th>月结周期</th><th>罐体<><th>线路<><th>总趟数</th><th>计价吨数</th><th>单价<th><th>吨工资<><th>路面补贴</th><th>合计<th>
-</tr>
-</thead>
-<tbody></tbody>
-</table>
+  <h3>吨工资汇总</h3>
+  <table id="sumTable">
+    <thead>
+      <tr><th>月结周期</th><th>罐体</th><th>线路</th><th>总趟数</th><th>计价吨数</th><th>单价</th><th>吨工资</th><th>路面补贴</th><th>合计</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
 
-<h3>油耗汇总</h3>
-<table id=“fuelSumTable”>
-<thead>
-<tr>
-<th>月结周期</th><th>总趟数</th><th>标准油耗合计（L）<th><>实际加油合计（L）</th><>差值（实际-标准）</th>
-</tr>
-</thead>
-tbody></tbody>
-</table>
+  <h3>油耗汇总</h3>
+  <table id="fuelSumTable">
+    <thead>
+      <tr><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>差值(实际-标准)</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
 </div>
 
-<div class=“box”>
-<h2>固定补贴与扣款类目（每月）</h2>
-<table>
-<thead>
-<tr><th>类目</th><th>金额（元）</th><th>说明</th></tr>
-</thead>
-<tbody>
-<tr><td>租房补贴</td><td>200.00</td><td>固定补贴</td></tr>
-<tr><td>通讯补贴</td><td>50.00</td><td>固定补贴</td></tr>
-<tr><td><b>补贴小计</b></td><td><b>250.00</b></td><td>每月固定</td></tr>
-<tr><td>养老（个人）</td><td>-560.00</td><td>个人扣款</td></tr>
-<tr><td>医疗（个人）</td><td>-140.00</td><td>个人扣款</td></tr>
-<tr><td>失业（个人）</td><td>-35.00</td><td>个人扣款</td></tr>
-<tr><td>公积金（个人）</td><td>-310.00</td><td>个人扣款</td></tr>
-<tr><td><b>扣款小计</b></td><td><b>-1045.00</b></td><td>每月固定</td></tr>
-</tbody>
-</table>
+<div class="box">
+  <h2>固定补贴与扣款类目（每月）</h2>
+  <table>
+    <thead><tr><th>类目</th><th>金额（元）</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>租房补贴</td><td>200.00</td><td>固定补贴</td></tr>
+      <tr><td>通讯补贴</td><td>50.00</td><td>固定补贴</td></tr>
+      <tr><td><b>补贴小计</b></td><td><b>250.00</b></td><td>每月固定，可按请假/未满28趟手动扣减</td></tr>
+      <tr><td>养老（个人）</td><td>-560.00</td><td>个人扣款</td></tr>
+      <tr><td>医疗（个人）</td><td>-140.00</td><td>个人扣款</td></tr>
+      <tr><td>失业（个人）</td><td>-35.00</td><td>个人扣款</td></tr>
+      <tr><td>公积金（个人）</td><td>-310.00</td><td>个人扣款</td></tr>
+      <tr><td><b>扣款小计</b></td><td><b>-1045.00</b></td><td>每月固定</td></tr>
+    </tbody>
+  </table>
 </div>
 
-<div class=“box”>
-<h2>加班费录入（按24号月结周期）</h2>
-<div class=“row row-2”>
-<div>
-<label>加班日期（所属月结周期自动识别）</label>
-<input type=“date” id=“overtimeDate”>
-</div>
-<div>
-<label>加班费金额（元）</label>
-<input type=“number” id=“overtimeAmount” step=“0.01” 占位符=“如 343”>
-</div>
-</div>
-<button class=“orange” onclick=“addOvertime（）”>添加加班费记录</button>
+<div class="box">
+  <h2>加班费/超趟奖/请假扣减录入（按24号月结周期）</h2>
+  <div class="row row-2">
+    <div>
+      <label>日期（所属月结周期自动识别）</label>
+      <input type="date" id="overtimeDate">
+    </div>
+    <div>
+      <label>类型</label>
+      <select id="otType" onchange="onOtTypeChange()">
+        <option value="ot">加班费/奖励（正数）</option>
+        <option value="leave">固定补贴/请假扣减（手动填金额）</option>
+      </select>
+    </div>
+  </div>
+  <div class="row row-2" id="otAmountRow">
+    <div>
+      <label>加班费金额（元）</label>
+      <input type="number" id="otAmountInput" step="0.01" placeholder="如 343">
+    </div>
+  </div>
+  <div class="row row-2" id="leaveAmountRow" style="display:none">
+    <div>
+      <label>扣减金额（元，手动填）</label>
+      <input type="number" id="leaveAmountInput" step="0.01" placeholder="如 250（未满28趟全扣）">
+    </div>
+  </div>
+  <button class="orange" onclick="addOvertime()">添加记录</button>
+  <p class="hint">超趟奖自动按当月总趟数计算：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元（按最高档）。扣减金额由你手动填写，不自动按天折算。</p>
 </div>
 
-<div class=“box”>
-<h2>加班费明细</h2>
-<table id=“overtimeTable”>
-<thead>
-<tr><th>加班日期</th><th>所属月结周期</th><th>金额（元）</th><th>操作</th></tr>
-</thead>
-<tbody></tbody>
-</table>
+<div class="box">
+  <h2>加班费/扣减明细</h2>
+  <table id="overtimeTable">
+    <thead><tr><th>日期</th><th>所属月结周期</th><th>类型</th><th>金额(元)</th><th>操作</th></tr></thead>
+    <tbody></tbody>
+  </table>
 </div>
 
-<div class=“box”>
-<h2>按24号月结周期工资统计</h2>
-<table id=“payTable”>
-<thead>
-<tr>
-<th>月结周期</th><th>吨工资及路面补贴</th><th>固定补贴</th><th>加班费<><th>应发工资合计</th><th>五险一金个人扣款</th><th>实发工资合计</th>
-</tr>
-</thead>
-<tbody></tbody>
-</table>
+<div class="box">
+  <h2>按24号月结周期工资统计</h2>
+  <table id="payTable">
+    <thead>
+      <tr><th>月结周期</th><th>吨工资及路面补贴</th><th>固定补贴</th><th>请假/固定补贴扣减</th><th>加班费</th><th>超趟奖</th><th>应发工资合计</th><th>五险一金个人扣款</th><th>实发工资合计</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <div class="sum" id="totalBox"></div>
+</div>
 
-<div class=“sum” id=“totalBox”></div>
+<div class="box">
+  <h2>账号管理</h2>
+  <h3>修改我的密码</h3>
+  <div class="row row-3">
+    <div>
+      <label>旧密码</label>
+      <input type="password" id="oldPass" placeholder="旧密码">
+    </div>
+    <div>
+      <label>新密码</label>
+      <input type="password" id="newPass" placeholder="新密码">
+    </div>
+    <div style="align-self:end;">
+      <button onclick="showChangePass()" style="margin-top:0;width:100%;">修改密码</button>
+    </div>
+  </div>
+
+  <div id="adminResetBox" class="hidden">
+    <h3>管理员专用：重置司机密码</h3>
+    <div class="row row-3">
+      <div>
+        <label>司机手机号</label>
+        <input type="tel" id="targetPhone" placeholder="要重置的司机手机号">
+      </div>
+      <div>
+        <label>新密码</label>
+        <input type="password" id="targetNewPass" placeholder="给司机设置的新密码">
+      </div>
+      <div>
+        <label>管理员密码验证</label>
+        <input type="password" id="adminPass" placeholder="输入你的管理员密码">
+      </div>
+    </div>
+    <button class="orange" onclick="doAdminReset()">确认重置司机密码</button>
+    <p class="hint">司机忘记密码时，由管理员在这里重置。</p>
+  </div>
+</div>
+
 </div>
 
 <script>
-const KEY = 'hengyi_pta_fee_v14';
-const FUEL_KEY = 'hengyi_pta_fuel_v1';
-const OVERTIME_KEY = 'hengyi_pta_overtime_v1';
-const PLATE_KEY = 'hengyi_last_plate';
-const DRIVER_KEY = 'hengyi_last_driver';
-const TANK_KEY = 'hengyi_last_tank';
+var SUPABASE_URL = 'https://vatborjfrgtkgrglmtee.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_gj4j_obFl0H1hM2dtc01jQ_llWcz-b0';
 
-function getData（）{ return JSON.parse（localStorage.getItem（KEY） ||'[]');}
-函数 saveData（d）{ localStorage.setItem（KEY， JSON.stringify（d））; }
-function getFuelData（）{ 返回 JSON.parse（localStorage.getItem（FUEL_KEY） ||'[]');}
-函数 saveFuelData（d）{ localStorage.setItem（FUEL_KEY， JSON.stringify（d））; }
-function getOvertimeData（）{ return JSON.parse（localStorage.getItem（OVERTIME_KEY） ||'[]');}
-函数 saveOvertimeData（d）{ localStorage.setItem（OVERTIME_KEY， JSON.stringify（d））; }
+var AUTH_KEY = 'pta_auth_phone';
+var PASS_KEY = 'pta_auth_pass';
+var IS_ADMIN_KEY = 'pta_auth_is_admin';
 
-let lastTank = localStorage.getItem（TANK_KEY） ||'39';
-let lastPlate = localStorage.getItem（PLATE_KEY） ||'';
-let lastDriver = localStorage.getItem（DRIVER_KEY） ||'';
+var currentPhone = localStorage.getItem(AUTH_KEY) || '';
+var currentPass = localStorage.getItem(PASS_KEY) || '';
+var isAdmin = localStorage.getItem(IS_ADMIN_KEY) === '1';
 
-function updateRememberedStyles（）{
-const tankEl = document.getElementById（'tank'）;
-const plateEl = document.getElementById（'plate'）;
-const driverEl = document.getElementById（'driver'）;
+var PLATE_KEY = 'hengyi_last_plate';
+var DRIVER_KEY = 'hengyi_last_driver';
+var TANK_KEY = 'hengyi_last_tank';
+var FROM_KEY = 'hengyi_last_from';
+var TO_KEY = 'hengyi_last_to';
 
-if（localStorage.getItem（TANK_KEY）） tankEl.classList.add（'remembered'）;
-else tankEl.classList.remove（'remembered'）;
+var workData = [];
+var fuelData = [];
+var overtimeData = [];
 
-if（lastPlate） plateEl.classList.add（'remembered'）;
-否则 plateEl.classList.remove（“已记得”）;
+var lastTank = localStorage.getItem(TANK_KEY) || '39';
+var lastPlate = localStorage.getItem(PLATE_KEY) || '';
+var lastDriver = localStorage.getItem(DRIVER_KEY) || '';
+var lastFrom = localStorage.getItem(FROM_KEY) || '逸盛';
+var lastTo = localStorage.getItem(TO_KEY) || '高新';
 
-if（lastDriver） driverEl.classList.add（'remembered'）;
-否则 driverEl.classList.remove（'remembered'）;
+var modalCallback = null;
+var clearStep = 0;
+
+function showToast(msg, type){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = type === 'err' ? 'err' : (type === 'ok' ? 'ok' : '');
+  el.style.display = 'block';
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(function(){ el.style.display = 'none'; }, 3500);
 }
 
-函数 confirmTankChange（sel）{
-const newVal = sel.value;
-if（newVal === lastTank） 返回;
-const ok = confirm（'确认把默认罐体从 ' + lastTank + '方 改成 ' + newVal + '方 吗？\n确认后以后默认都按 ' + newVal + '方计算，可随时再改。');
-if（！ok）{
-sel.value = lastTank;
-return;
-}
-lastTank = newVal;
-localStorage.setItem（TANK_KEY， newVal）;
-updateRememberedStyles（）;
-alert（'默认罐体已改为：' + newVal + '方'）;
+function openModal(text, cb){
+  modalCallback = cb;
+  document.getElementById('modalText').textContent = text;
+  document.getElementById('modalMask').style.display = 'flex';
 }
 
-函数 confirmPlateChange（inp）{
-const newVal = inp.value.trim（）;
-if（newVal === lastPlate） return;
-if（！lastPlate）{
-lastPlate = newVal;
-if（newVal） localStorage.setItem（PLATE_KEY， newVal）;
-updateRememberedStyles（）;
-return;
-}
-const ok = confirm（'确认把默认车牌从 “' + lastPlate + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新车牌，可随时再改。');
-if（！ok）{
-inp.value = lastPlate;
-return;
-}
-lastPlate = newVal;
-localStorage.setItem（PLATE_KEY， newVal）;
-updateRememberedStyles（）;
-alert（'默认车牌已改为：' + newVal）;
+function closeModal(ok){
+  var cb = modalCallback;
+  modalCallback = null;
+  document.getElementById('modalMask').style.display = 'none';
+  if(ok && cb) cb();
 }
 
-函数 confirmDriverChange（inp）{
-const newVal = inp.value.trim（）;
-if（newVal === lastDriver） return;
-if（！lastDriver）{
-lastDriver = newVal;
-if（newVal） localStorage.setItem（DRIVER_KEY， newVal）;
-updateRememberedStyles（）;
-return;
-}
-const ok = confirm（'确认把默认驾驶员从 “' + lastDriver + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新驾驶员，可随时再改。');
-if（！ok）{
-inp.value = lastDriver;
-return;
-}
-lastDriver = newVal;
-localStorage.setItem（DRIVER_KEY， newVal）;
-updateRememberedStyles（）;
-alert（'默认驾驶员已改为：' + newVal）;
+function setLoginMsg(msg){
+  var el = document.getElementById('loginMsg');
+  if(el) el.textContent = msg || '';
 }
 
-函数 addRecord（）{
-const date = document.getElementById（'date'）.value;
-const tank = document.getElementById（'tank'）.value;
-const from = document.getElementById（'from'）.value;
-const to = document.getElementById（'to'）.value;
-const plate = document.getElementById（'plate'）.value.trim（）;
-const driver = document.getElementById（'driver'）。value.trim（）;
-const loadTons = parseFloat（document.getElementById（'loadTons'）.value） ||0;
-const unloadTons = parseFloat（document.getElementById（'unloadTons'）.value） ||0;
-
-if（！date）{ alert（'请选择日期'）; return; }
-if（loadTons <= 0 & unloadTons <= 0）{ alert（'装货或卸货重量至少填一个'）; return; }
-
-if（plate & lastPlate & plate ！== lastPlate）{
-const ok = confirm（'车牌从 “' + lastPlate + '” 改成 “' + plate + '”，确认保存吗？'）;
-if（！ok）{
-document.getElementById（'plate'）.value = lastPlate;
-return;
-}
+function todayStr(){
+  var d = new Date();
+  var y = d.getFullYear();
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
 }
 
-if（driver & lastDriver && driver ！== lastDriver）{
-const ok = confirm（'驾驶员从 “' + lastDriver + '” 改成 “' + driver + '”，确认保存吗？'）;
-if（！ok）{
-document.getElementById（'driver'）.value = lastDriver;
-return;
-}
-}
+function xhrRequest(method, path, body){
+  return new Promise(function(resolve, reject){
+    var xhr = new XMLHttpRequest();
+    xhr.open(method, SUPABASE_URL + path, true);
+    xhr.timeout = 12000;
+    xhr.setRequestHeader('apikey', SUPABASE_KEY);
+    xhr.setRequestHeader('Authorization', 'Bearer ' + SUPABASE_KEY);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.setRequestHeader('Accept', 'application/json');
 
-const data = getData（）;
-data.push（{
-id： Date.now（），
-date， tank， from， to， plate， driver，
-trips： 1，
-loadTons， unloadTons
-}）;
-saveData（data）;
-
-if（plate）{
-lastPlate = plate;
-localStorage.setItem（PLATE_KEY， plate）;
-}
-if（driver）{
-lastDriver = driver;
-localStorage.setItem（DRIVER_KEY， driver）;
-}
-lastTank = tank;
-localStorage.setItem（TANK_KEY， tank）;
-updateRememberedStyles（）;
-
-document.getElementById（'loadTons'）.value = '';
-document.getElementById（'unloadTons'）.value = '';
-render（）;
-
-alert（'工作记录已保存（1趟）\n罐体：' + tank + '方\n车牌：' + （plate ||'-'） + '\n驾驶员：' + （driver ||'-'） + '装货重量：' + （loadTons ||'-'） + ' 吨\n卸货重量：' + （卸货吨 ||'-') + ' 吨');
-}
-
-函数 delRecord（id）{
-saveData（getData（）.filter（x => x.id ！== id））;
-render（）;
-}
-
-函数 addFuel（）{
-const date = document.getElementById（'fuelDate'）.value;
-const liters = parseFloat（document.getElementById（'fuelLiters'）.value） || 0;
-const note = document.getElementById（'fuelNote'）.value.trim（）;
-if（！date || liters <= 0）{ alert（'请填写加油日期和升数'）; return; }
-
-const fuel = getFuelData（）;
-fuel.push（{id： Date.now（）， date， liters， note}）;
-saveFuelData（fuel）;
-
-document.getElementById（'fuelLiters'）.value = '';
-document.getElementById（'fuelNote'）.value = '';
-render（）;
-
-alert（'加油记录已保存\n加油升数：' + liters + ' L'）;
-}
-
-函数 delFuel（id）{
-saveFuelData（getFuelData（）.filter（x => x.id ！== id））;
-render（）;
-}
-
-函数 addOvertime（）{
-const date = document.getElementById（'overtimeDate'）.value;
-const amount = parseFloat（document.getElementById（'overtimeAmount'）.value） || 0;
-if（！date）{ alert（'请选择加班日期'）; return; }
-if（amount <= 0）{ alert（'请输入加班费金额'）; return; }
-
-const arr = getOvertimeData（）;
-arr.push（{id： Date.now（）， date， amount}）;
-saveOvertimeData（arr）;
-
-document.getElementById（'overtimeAmount'）.value = '';
-render（）;
-alert（'加班费记录已保存金额：' + 金额 + ' 元'）;
-}
-
-函数 delOvertime（id）{
-saveOvertimeData（getOvertimeData（）.filter（x => x.id ！== id））;
-render（）;
-}
-
-function clearAll（）{
-if（！confirm（'警告：将清空全部工作记录、加油记录和加班费记录，且无法恢复！\n这是第1次确认，确定继续吗？'）） return ;
-const input = prompt（'第2次确认：请输入“清空”两个字（输错或取消不会清空）：'）;
-if（input === null） return;
-if（input.trim（） ！== '清空'）{ alert（'输入不正确，已取消清空。');返回;}
-if（！confirm（'第3次确认：最后确认，真的要清空全部数据吗？\n清空后无法恢复！'）） return
-
-localStorage.removeItem（KEY）;
-localStorage.removeItem（FUEL_KEY）;
-localStorage.removeItem（OVERTIME_KEY）;
-alert（'已清空全部数据。');
-render（）;
-}
-
-函数 exportData（）{
-const obj = {records： getData（）， fuel： getFuelData（）， overtime： getOvertimeData（）};
-const blob = new Blob（[JSON.stringify（obj， null， 2）]， {type：'application/json'}）;
-const a = document.createElement（'a'）;
-a.href = URL.createObjectURL（blob）;
-a.download = '恒逸物流PTA工资油耗备份_' + new Date（）.toISOString（）.slice（0,10） + '.json';
-a.click（）;
-}
-
-function importData(e){
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = function(){
-    try{
-      const obj = JSON.parse(reader.result);
-      if(Array.isArray(obj)){
-        saveData(obj);
-        saveFuelData([]);
-        saveOvertimeData([]);
+    xhr.onreadystatechange = function(){
+      if(xhr.readyState !== 4) return;
+      if(xhr.status >= 200 && xhr.status < 300){
+        var txt = xhr.responseText;
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch(e){ data = txt; }
+        resolve(data);
       }else{
-        saveData(obj.records || []);
-        saveFuelData(obj.fuel || []);
-        saveOvertimeData(obj.overtime || []);
+        var msg = 'HTTP ' + xhr.status;
+        try{
+          var parsed = JSON.parse(xhr.responseText);
+          if(parsed && parsed.message) msg = parsed.message;
+          if(parsed && parsed.msg) msg = parsed.msg;
+        }catch(e){}
+        reject(new Error(msg));
       }
-      render();
-      alert('导入成功');
-    }catch(err){ alert('文件格式不对'); }
+    };
+    xhr.onerror = function(){ reject(new Error('网络请求失败（请检查网络）')); };
+    xhr.ontimeout = function(){ reject(new Error('请求超时（网络不通或太慢）')); };
+    xhr.send(body ? JSON.stringify(body) : null);
+  });
+}
+
+function rpc(fnName, payload){
+  return xhrRequest('POST', '/rest/v1/rpc/' + fnName, payload);
+}
+
+function restGet(table, query){
+  return xhrRequest('GET', '/rest/v1/' + table + '?select=*&' + query);
+}
+
+function restInsert(table, rows){
+  return xhrRequest('POST', '/rest/v1/' + table, rows);
+}
+
+function restDelete(table, filter){
+  return xhrRequest('DELETE', '/rest/v1/' + table + '?' + filter);
+}
+
+function saveFrom(v){ lastFrom = v; localStorage.setItem(FROM_KEY, v); }
+function saveTo(v){ lastTo = v; localStorage.setItem(TO_KEY, v); }
+
+function switchLoginTab(tab){
+  setLoginMsg('');
+  document.getElementById('panelLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('panelRegister').classList.toggle('active', tab === 'register');
+  document.getElementById('tabBtnLogin').className = tab === 'login' ? '' : 'gray';
+  document.getElementById('tabBtnRegister').className = tab === 'register' ? '' : 'gray';
+}
+
+function updateRememberedStyles(){
+  var tankEl = document.getElementById('tank');
+  var plateEl = document.getElementById('plate');
+  var driverEl = document.getElementById('driver');
+  if(localStorage.getItem(TANK_KEY)) tankEl.classList.add('remembered'); else tankEl.classList.remove('remembered');
+  if(lastPlate) plateEl.classList.add('remembered'); else plateEl.classList.remove('remembered');
+  if(lastDriver) driverEl.classList.add('remembered'); else driverEl.classList.remove('remembered');
+}
+
+function confirmTankChange(sel){
+  var newVal = sel.value;
+  if(newVal === lastTank) return;
+  var oldVal = lastTank;
+  openModal('确认把默认罐体从 ' + oldVal + '方 改成 ' + newVal + '方 吗？', function(){
+    lastTank = newVal;
+    localStorage.setItem(TANK_KEY, newVal);
+    updateRememberedStyles();
+    showToast('默认罐体已改为：' + newVal + '方', 'ok');
+  });
+  var cancelBtn = document.getElementById('modalCancel');
+  cancelBtn.onclick = function(){
+    sel.value = oldVal;
+    closeModal(false);
   };
-  reader.readAsText(file);
-  e.target.value = '';
+}
+
+function confirmPlateChange(inp){
+  var newVal = inp.value.trim();
+  if(newVal === lastPlate) return;
+  if(!lastPlate){
+    lastPlate = newVal;
+    if(newVal) localStorage.setItem(PLATE_KEY, newVal);
+    updateRememberedStyles();
+    return;
+  }
+  var oldVal = lastPlate;
+  openModal('确认把默认车牌从 “' + oldVal + '” 改成 “' + newVal + '” 吗？', function(){
+    lastPlate = newVal;
+    localStorage.setItem(PLATE_KEY, newVal);
+    updateRememberedStyles();
+    showToast('默认车牌已改为：' + newVal, 'ok');
+  });
+  var cancelBtn = document.getElementById('modalCancel');
+  cancelBtn.onclick = function(){
+    inp.value = oldVal;
+    closeModal(false);
+  };
+}
+
+function confirmDriverChange(inp){
+  var newVal = inp.value.trim();
+  if(newVal === lastDriver) return;
+  if(!lastDriver){
+    lastDriver = newVal;
+    if(newVal) localStorage.setItem(DRIVER_KEY, newVal);
+    updateRememberedStyles();
+    return;
+  }
+  var oldVal = lastDriver;
+  openModal('确认把默认驾驶员从 “' + oldVal + '” 改成 “' + newVal + '” 吗？', function(){
+    lastDriver = newVal;
+    localStorage.setItem(DRIVER_KEY, newVal);
+    updateRememberedStyles();
+    showToast('默认驾驶员已改为：' + newVal, 'ok');
+  });
+  var cancelBtn = document.getElementById('modalCancel');
+  cancelBtn.onclick = function(){
+    inp.value = oldVal;
+    closeModal(false);
+  };
+}
+
+async function doLogin(){
+  setLoginMsg('正在登录，请稍等...');
+  var phone = document.getElementById('loginPhone').value.trim();
+  var pass = document.getElementById('loginPassword').value.trim();
+  if(!phone || !pass){
+    setLoginMsg('请输入手机号和密码');
+    showToast('请输入手机号和密码', 'err');
+    return;
+  }
+
+  try{
+    var data = await rpc('login_user', { p_phone: phone, p_password: pass });
+    if(typeof data === 'string'){ try{ data = JSON.parse(data); }catch(e){} }
+    if(!data || !data.ok){
+      var m = data && data.msg ? data.msg : '登录失败';
+      setLoginMsg(m);
+      showToast(m, 'err');
+      return;
+    }
+
+    currentPhone = phone;
+    currentPass = pass;
+    isAdmin = !!data.is_admin;
+
+    localStorage.setItem(AUTH_KEY, phone);
+    localStorage.setItem(PASS_KEY, pass);
+    localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
+
+    setLoginMsg('');
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('appArea').classList.remove('hidden');
+    document.getElementById('currentUserText').textContent = phone + (isAdmin ? '（管理员）' : '');
+    document.getElementById('adminResetBox').classList.toggle('hidden', !isAdmin);
+    showToast('登录成功', 'ok');
+    await loadAll();
+  }catch(e){
+    var em = '登录失败：' + (e && e.message ? e.message : e);
+    setLoginMsg(em);
+    showToast(em, 'err');
+  }
+}
+
+async function doRegister(){
+  setLoginMsg('正在提交注册，请稍等...');
+  var phone = document.getElementById('regPhone').value.trim();
+  var name = document.getElementById('regName').value.trim();
+  var pass = document.getElementById('regPassword').value.trim();
+  if(!phone || !pass){
+    setLoginMsg('请填写手机号和密码');
+    showToast('请填写手机号和密码', 'err');
+    return;
+  }
+
+  try{
+    var data = await rpc('register_user', { p_phone: phone, p_password: pass, p_name: name });
+    if(typeof data === 'string'){ try{ data = JSON.parse(data); }catch(e){} }
+    if(!data || !data.ok){
+      var m = data && data.msg ? data.msg : '注册失败';
+      setLoginMsg(m);
+      showToast(m, 'err');
+      return;
+    }
+
+    setLoginMsg('注册成功，请用手机号和密码登录');
+    showToast('注册成功，请登录', 'ok');
+    switchLoginTab('login');
+    document.getElementById('loginPhone').value = phone;
+    document.getElementById('loginPassword').value = '';
+    setLoginMsg('注册成功，请用手机号和密码登录');
+  }catch(e){
+    var em = '注册失败：' + (e && e.message ? e.message : e);
+    setLoginMsg(em);
+    showToast(em, 'err');
+  }
+}
+
+async function showChangePass(){
+  var oldPass = document.getElementById('oldPass').value.trim();
+  var newPass = document.getElementById('newPass').value.trim();
+  if(!oldPass || !newPass){ showToast('请填写旧密码和新密码', 'err'); return; }
+
+  try{
+    var data = await rpc('change_password', {
+      p_phone: currentPhone,
+      p_old: oldPass,
+      p_new: newPass
+    });
+    if(typeof data === 'string'){ try{ data = JSON.parse(data); }catch(e){} }
+    if(!data || !data.ok){ showToast(data && data.msg ? data.msg : '修改失败', 'err'); return; }
+    currentPass = newPass;
+    localStorage.setItem(PASS_KEY, newPass);
+    document.getElementById('oldPass').value = '';
+    document.getElementById('newPass').value = '';
+    showToast('密码修改成功', 'ok');
+  }catch(e){
+    showToast('修改失败：' + (e && e.message ? e.message : e), 'err');
+  }
+}
+
+async function doAdminReset(){
+  var target = document.getElementById('targetPhone').value.trim();
+  var newPass = document.getElementById('targetNewPass').value.trim();
+  var adminPass = document.getElementById('adminPass').value.trim();
+  if(!target || !newPass || !adminPass){
+    showToast('请填写司机手机号、新密码和管理员密码', 'err');
+    return;
+  }
+  try{
+    var data = await rpc('admin_reset_password', {
+      p_admin_phone: currentPhone,
+      p_admin_password: adminPass,
+      p_target_phone: target,
+      p_new_password: newPass
+    });
+    if(typeof data === 'string'){ try{ data = JSON.parse(data); }catch(e){} }
+    if(!data || !data.ok){ showToast(data && data.msg ? data.msg : '重置失败', 'err'); return; }
+    document.getElementById('targetPhone').value = '';
+    document.getElementById('targetNewPass').value = '';
+    document.getElementById('adminPass').value = '';
+    showToast('已将 ' + target + ' 的密码重置成功', 'ok');
+  }catch(e){
+    showToast('重置失败：' + (e && e.message ? e.message : e), 'err');
+  }
+}
+
+function doLogout(){
+  localStorage.removeItem(AUTH_KEY);
+  localStorage.removeItem(PASS_KEY);
+  localStorage.removeItem(IS_ADMIN_KEY);
+  location.reload();
+}
+
+async function checkLoginOnLoad(){
+  if(!currentPhone || !currentPass){
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('appArea').classList.add('hidden');
+    return;
+  }
+
+  setLoginMsg('正在验证自动登录...');
+  try{
+    var data = await rpc('login_user', { p_phone: currentPhone, p_password: currentPass });
+    if(typeof data === 'string'){ try{ data = JSON.parse(data); }catch(e){} }
+    if(!data || !data.ok){
+      document.getElementById('loginBox').classList.remove('hidden');
+      document.getElementById('appArea').classList.add('hidden');
+      setLoginMsg('自动登录失效，请重新登录');
+      return;
+    }
+
+    isAdmin = !!data.is_admin;
+    localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
+
+    setLoginMsg('');
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('appArea').classList.remove('hidden');
+    document.getElementById('currentUserText').textContent = currentPhone + (isAdmin ? '（管理员）' : '');
+    document.getElementById('adminResetBox').classList.toggle('hidden', !isAdmin);
+    await loadAll();
+  }catch(e){
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('appArea').classList.add('hidden');
+    setLoginMsg('自动登录异常：' + (e && e.message ? e.message : e));
+  }
+}
+
+async function loadAll(){
+  try{
+    var ownerFilter = '&owner_phone=eq.' + encodeURIComponent(currentPhone);
+    var wq = 'order=date.asc' + (isAdmin ? '' : ownerFilter);
+    var fq = 'order=date.asc' + (isAdmin ? '' : ownerFilter);
+    var oq = 'order=date.asc' + (isAdmin ? '' : ownerFilter);
+
+    var results = await Promise.all([
+      restGet('work_records', wq),
+      restGet('fuel_records', fq),
+      restGet('overtime_records', oq)
+    ]);
+    var w = results[0] || [];
+    var f = results[1] || [];
+    var o = results[2] || [];
+
+    workData = w.map(function(x){
+      return {
+        id: x.id, date: x.date, tank: x.tank, from: x.from_place, to: x.to_place,
+        plate: x.plate, driver: x.driver, trips: 1,
+        loadTons: Number(x.load_tons || 0), unloadTons: Number(x.unload_tons || 0),
+        ownerPhone: x.owner_phone || ''
+      };
+    });
+
+    fuelData = f.map(function(x){
+      return { id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || '', ownerPhone: x.owner_phone || '' };
+    });
+
+    overtimeData = o.map(function(x){
+      return { id: x.id, date: x.date, amount: Number(x.amount || 0), ownerPhone: x.owner_phone || '' };
+    });
+
+    render();
+  }catch(e){
+    showToast('读取云端数据失败：' + (e && e.message ? e.message : e), 'err');
+  }
+}
+
+async function addRecord(){
+  var date = document.getElementById('date').value;
+  var tank = document.getElementById('tank').value;
+  var from = document.getElementById('from').value;
+  var to = document.getElementById('to').value;
+  var plate = document.getElementById('plate').value.trim();
+  var driver = document.getElementById('driver').value.trim();
+  var loadTons = parseFloat(document.getElementById('loadTons').value) || 0;
+  var unloadTons = parseFloat(document.getElementById('unloadTons').value) || 0;
+
+  if(!date){ showToast('请选择日期', 'err'); return; }
+  if(loadTons <= 0 && unloadTons <= 0){ showToast('装货或卸货重量至少填一个', 'err'); return; }
+
+  try{
+    await restInsert('work_records', [{
+      date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
+      load_tons: loadTons, unload_tons: unloadTons, owner_phone: currentPhone
+    }]);
+
+    if(plate){ lastPlate = plate; localStorage.setItem(PLATE_KEY, plate); }
+    if(driver){ lastDriver = driver; localStorage.setItem(DRIVER_KEY, driver); }
+    lastTank = tank; localStorage.setItem(TANK_KEY, tank);
+    saveFrom(from); saveTo(to);
+    updateRememberedStyles();
+
+    document.getElementById('loadTons').value = '';
+    document.getElementById('unloadTons').value = '';
+    await loadAll();
+    showToast('工作记录已上传保存（1趟） 罐体' + tank + '方 装' + loadTons + '吨 卸' + unloadTons + '吨', 'ok');
+  }catch(e){
+    showToast('保存失败：' + (e && e.message ? e.message : e), 'err');
+  }
+}
+
+function delRecord(id){
+  openModal('确认删除这条工作记录吗？', function(){
+    restDelete('work_records', 'id=eq.' + id).then(function(){
+      showToast('已删除工作记录', 'ok');
+      return loadAll();
+    }).catch(function(e){
+      showToast('删除失败：' + (e && e.message ? e.message : e), 'err');
+    });
+  });
+}
+
+async function addFuel(){
+  var date = document.getElementById('fuelDate').value;
+  var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
+  var note = document.getElementById('fuelNote').value.trim();
+  if(!date || liters <= 0){ showToast('请填写加油日期和升数', 'err'); return; }
+
+  try{
+    await restInsert('fuel_records', [{
+      date: date, liters: liters, note: note, owner_phone: currentPhone
+    }]);
+    document.getElementById('fuelLiters').value = '';
+    document.getElementById('fuelNote').value = '';
+    await loadAll();
+    showToast('加油记录已上传保存 ' + liters + ' L', 'ok');
+  }catch(e){
+    showToast('保存失败：' + (e && e.message ? e.message : e), 'err');
+  }
+}
+
+function delFuel(id){
+  openModal('确认删除这条加油记录吗？', function(){
+    restDelete('fuel_records', 'id=eq.' + id).then(function(){
+      showToast('已删除加油记录', 'ok');
+      return loadAll();
+    }).catch(function(e){
+      showToast('删除失败：' + (e && e.message ? e.message : e), 'err');
+    });
+  });
+}
+
+function onOtTypeChange(){
+  var t = document.getElementById('otType').value;
+  if(t === 'leave'){
+    document.getElementById('leaveAmountRow').style.display = 'grid';
+    document.getElementById('otAmountRow').style.display = 'none';
+  }else{
+    document.getElementById('leaveAmountRow').style.display = 'none';
+    document.getElementById('otAmountRow').style.display = 'grid';
+  }
+}
+
+async function addOvertime(){
+  var date = document.getElementById('overtimeDate').value;
+  var type = document.getElementById('otType').value;
+  if(!date){ showToast('请选择日期', 'err'); return; }
+
+  var amount = 0;
+  if(type === 'leave'){
+    amount = parseFloat(document.getElementById('leaveAmountInput').value) || 0;
+    if(amount <= 0){ showToast('请输入扣减金额', 'err'); return; }
+    amount = -Math.abs(amount);
+  }else{
+    amount = parseFloat(document.getElementById('otAmountInput').value) || 0;
+    if(amount <= 0){ showToast('请输入加班费金额', 'err'); return; }
+  }
+
+  try{
+    await restInsert('overtime_records', [{
+      date: date, amount: amount, owner_phone: currentPhone
+    }]);
+    if(type === 'leave'){
+      document.getElementById('leaveAmountInput').value = '';
+      showToast('扣减已保存 ' + Math.abs(amount) + ' 元', 'ok');
+    }else{
+      document.getElementById('otAmountInput').value = '';
+      showToast('加班费已保存 ' + amount + ' 元', 'ok');
+    }
+    await loadAll();
+  }catch(e){
+    showToast('保存失败：' + (e && e.message ? e.message : e), 'err');
+  }
+}
+
+function delOvertime(id){
+  openModal('确认删除这条加班/扣减记录吗？', function(){
+    restDelete('overtime_records', 'id=eq.' + id).then(function(){
+      showToast('已删除记录', 'ok');
+      return loadAll();
+    }).catch(function(e){
+      showToast('删除失败：' + (e && e.message ? e.message : e), 'err');
+    });
+  });
+}
+
+function startClearAll(){
+  clearStep++;
+  if(clearStep === 1){
+    showToast('第1次确认：再点一次继续清空（1/3）', 'err');
+    setTimeout(function(){ if(clearStep === 1) clearStep = 0; }, 5000);
+    return;
+  }
+  if(clearStep === 2){
+    showToast('第2次确认：再点最后一次确认清空（2/3）', 'err');
+    setTimeout(function(){ if(clearStep === 2) clearStep = 0; }, 5000);
+    return;
+  }
+  clearStep = 0;
+  openModal('第3次确认：确定要清空云端全部记录吗？清空后无法恢复！', function(){
+    var tasks = [];
+    if(isAdmin){
+      tasks.push(restDelete('work_records', 'id=gt.0'));
+      tasks.push(restDelete('fuel_records', 'id=gt.0'));
+      tasks.push(restDelete('overtime_records', 'id=gt.0'));
+    }else{
+      var filter = 'owner_phone=eq.' + encodeURIComponent(currentPhone);
+      tasks.push(restDelete('work_records', filter));
+      tasks.push(restDelete('fuel_records', filter));
+      tasks.push(restDelete('overtime_records', filter));
+    }
+    Promise.all(tasks).then(function(){
+      showToast('已清空可清空的云端数据', 'ok');
+      return loadAll();
+    }).catch(function(e){
+      showToast('清空失败：' + (e && e.message ? e.message : e), 'err');
+    });
+  });
 }
 
 function settlePeriod(dateStr){
-  const [y, m, d] = dateStr.split('-').map(Number);
+  var parts = dateStr.split('-');
+  var y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
   if(d >= 25){
-    if(m === 12) return `${y+1}-01`;
-    return `${y}-${String(m+1).padStart(2,'0')}`;
+    if(m === 12) return (y + 1) + '-01';
+    return y + '-' + String(m + 1).padStart(2, '0');
   }
-  return `${y}-${String(m).padStart(2,'0')}`;
+  return y + '-' + String(m).padStart(2, '0');
 }
 
 function getPrice(tank, to, trips){
-  const table = {
+  var table = {
     '39': {'高新':12.6,'聚合物':12.6,'双兔':12.6,'逸通':12.2,'恒鸣':11.7},
     '45': {'高新':12.0,'聚合物':12.0,'双兔':12.0,'逸通':11.6,'恒鸣':11.2}
   };
-  const low = {
+  var low = {
     '39': {'高新':11.4,'聚合物':11.4,'双兔':11.4,'逸通':11.0,'恒鸣':10.5},
     '45': {'高新':10.9,'聚合物':10.9,'双兔':10.9,'逸通':10.5,'恒鸣':10.1}
   };
-  const t = String(tank || '39');
+  var t = String(tank || '39');
   if(trips >= 34) return (table[t] && table[t][to]) ? table[t][to] : 0;
   return (low[t] && low[t][to]) ? low[t][to] : 0;
 }
@@ -578,195 +995,255 @@ function getSubsidy(from, to){
 }
 
 function getStdFuel(tank, from, to){
-  const base39 = {
+  var base39 = {
     '逸盛': {'高新':94, '聚合物':94, '双兔':93, '逸通':89, '恒鸣':84},
     '新材料': {'高新':88, '聚合物':88, '双兔':87, '逸通':83, '恒鸣':79}
   };
-  let v = (base39[from] && base39[from][to]) ? base39[from][to] : 0;
+  var v = (base39[from] && base39[from][to]) ? base39[from][to] : 0;
   if(String(tank || '39') === '45') v = Math.max(0, v - 3);
   return v;
 }
 
-function render(){
-  const data = getData().sort((a,b)=>a.date.localeCompare(b.date));
-  const fuel = getFuelData().sort((a,b)=>a.date.localeCompare(b.date));
-  const overtime = getOvertimeData().sort((a,b)=>a.date.localeCompare(b.date));
+function getOverspeedBonus(totalTrips){
+  if(totalTrips >= 44) return 800;
+  if(totalTrips >= 41) return 600;
+  if(totalTrips >= 37) return 300;
+  return 0;
+}
 
-  const fuelBody = document.querySelector('#fuelTable tbody');
+function render(){
+  var allWork = workData.slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+  var allFuel = fuelData.slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+  var allOvertime = overtimeData.slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+
+  var currentPeriod = settlePeriod(todayStr());
+  var filterEl = document.getElementById('periodFilter');
+  var filterValue = filterEl ? filterEl.value : 'current';
+
+  var periodEl = document.getElementById('periodFilter');
+  if(periodEl){
+    var existing = {};
+    for(var i=0;i<periodEl.options.length;i++) existing[periodEl.options[i].value] = true;
+    var allPeriods = {};
+    allWork.forEach(function(r){ allPeriods[settlePeriod(r.date)] = true; });
+    allFuel.forEach(function(f){ allPeriods[settlePeriod(f.date)] = true; });
+    allOvertime.forEach(function(o){ allPeriods[settlePeriod(o.date)] = true; });
+    Object.keys(allPeriods).sort().forEach(function(p){
+      if(!existing[p]){
+        var opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p + '月结';
+        periodEl.appendChild(opt);
+      }
+    });
+  }
+
+  function matchPeriod(dateStr){
+    if(filterValue === 'all') return true;
+    if(filterValue === 'current') return settlePeriod(dateStr) === currentPeriod;
+    return settlePeriod(dateStr) === filterValue;
+  }
+
+  var data = allWork.filter(function(r){ return matchPeriod(r.date); });
+  var fuel = allFuel.filter(function(f){ return matchPeriod(f.date); });
+  var overtime = allOvertime.filter(function(o){ return matchPeriod(o.date); });
+
+  var fuelBody = document.querySelector('#fuelTable tbody');
   fuelBody.innerHTML = '';
-  fuel.forEach(f=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${f.date}</td>
-      <td>${Number(f.liters).toFixed(2)}</td>
-      <td>${f.note || '-'}</td>
-      <td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delFuel(${f.id})">删</button></td>`;
+  fuel.forEach(function(f){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + f.date + '</td>' +
+      '<td>' + Number(f.liters).toFixed(2) + '</td>' +
+      '<td>' + (f.note || '-') + '</td>' +
+      '<td><button class="red small" onclick="delFuel(' + f.id + ')">删</button></td>';
     fuelBody.appendChild(tr);
   });
 
-  const tbody = document.querySelector('#detailTable tbody');
+  var tbody = document.querySelector('#detailTable tbody');
   tbody.innerHTML = '';
-  data.forEach((r, index)=>{
-    const stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${index + 1}</td>
-      <td>${r.date}</td>
-      <td>${r.tank || '39'}方</td>
-      <td>${r.from}</td>
-      <td>${r.to}</td>
-      <td>${r.plate || '-'}</td>
-      <td>${r.driver || '-'}</td>
-      <td>${r.loadTons ? Number(r.loadTons).toFixed(2) : '-'}</td>
-      <td>${r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-'}</td>
-      <td>${stdFuel.toFixed(1)}</td>
-      <td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delRecord(${r.id})">删</button></td>`;
+  data.forEach(function(r, index){
+    var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + (index + 1) + '</td>' +
+      '<td>' + r.date + '</td>' +
+      '<td>' + (r.tank || '39') + '方</td>' +
+      '<td>' + r.from + '</td>' +
+      '<td>' + r.to + '</td>' +
+      '<td>' + (r.plate || '-') + '</td>' +
+      '<td>' + (r.driver || '-') + '</td>' +
+      '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
+      '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
+      '<td>' + stdFuel.toFixed(1) + '</td>' +
+      '<td><button class="red small" onclick="delRecord(' + r.id + ')">删</button></td>';
     tbody.appendChild(tr);
   });
 
-  const otBody = document.querySelector('#overtimeTable tbody');
+  var otBody = document.querySelector('#overtimeTable tbody');
   otBody.innerHTML = '';
-  overtime.forEach(o=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${o.date}</td>
-      <td>${settlePeriod(o.date)}月结</td>
-      <td>${Number(o.amount).toFixed(2)}</td>
-      <td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delOvertime(${o.id})">删</button></td>`;
+  overtime.forEach(function(o){
+    var isLeave = Number(o.amount) < 0;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + o.date + '</td>' +
+      '<td>' + settlePeriod(o.date) + '月结</td>' +
+      '<td>' + (isLeave ? '请假/固定补贴扣减' : '加班费/奖励') + '</td>' +
+      '<td>' + Number(o.amount).toFixed(2) + '</td>' +
+      '<td><button class="red small" onclick="delOvertime(' + o.id + ')">删</button></td>';
     otBody.appendChild(tr);
   });
 
-  const calcType = document.querySelector('input[name="calcType"]:checked').value;
+  var calcTypeEl = document.querySelector('input[name="calcType"]:checked');
+  var calcType = calcTypeEl ? calcTypeEl.value : 'load';
 
-  const map = {};
-  data.forEach(r=>{
-    const period = settlePeriod(r.date);
-    const tank = String(r.tank || '39');
-    const key = period + '||' + tank + '||' + r.from + '->' + r.to;
-    if(!map[key]) map[key] = {period, tank, from:r.from, to:r.to, trips:0, loadTons:0, unloadTons:0};
+  var map = {};
+  allWork.forEach(function(r){
+    var period = settlePeriod(r.date);
+    var tank = String(r.tank || '39');
+    var key = period + '||' + tank + '||' + r.from + '->' + r.to;
+    if(!map[key]) map[key] = {period:period, tank:tank, from:r.from, to:r.to, trips:0, loadTons:0, unloadTons:0};
     map[key].trips += Number(r.trips || 1);
     map[key].loadTons += Number(r.loadTons);
     map[key].unloadTons += Number(r.unloadTons);
   });
 
-  const sumBody = document.querySelector('#sumTable tbody');
+  var sumBody = document.querySelector('#sumTable tbody');
   sumBody.innerHTML = '';
-  const periodTonWage = {};
-  let grandTonAndSubsidy = 0;
+  var periodTonWage = {};
+  var periodTrips = {};
+  var grandTonAndSubsidy = 0;
 
-  Object.values(map).sort((a,b)=>{
+  Object.values(map).sort(function(a,b){
     return a.period.localeCompare(b.period) || a.tank.localeCompare(b.tank) || a.from.localeCompare(b.from) || a.to.localeCompare(b.to);
-  }).forEach(s=>{
-    const price = getPrice(s.tank, s.to, s.trips);
-    const tons = calcType === 'load' ? s.loadTons : s.unloadTons;
-    const tonWage = tons * price;
-    const subsidy = getSubsidy(s.from, s.to) * s.trips;
-    const total = tonWage + subsidy;
+  }).forEach(function(s){
+    var price = getPrice(s.tank, s.to, s.trips);
+    var tons = calcType === 'load' ? s.loadTons : s.unloadTons;
+    var tonWage = tons * price;
+    var subsidy = getSubsidy(s.from, s.to) * s.trips;
+    var total = tonWage + subsidy;
     grandTonAndSubsidy += total;
     periodTonWage[s.period] = (periodTonWage[s.period] || 0) + total;
+    periodTrips[s.period] = (periodTrips[s.period] || 0) + s.trips;
 
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${s.period}月结</td>
-      <td>${s.tank}方</td>
-      <td>${s.from}→${s.to}</td>
-      <td>${s.trips}</td>
-      <td>${tons.toFixed(2)}</td>
-      <td>${price}</td>
-      <td>${tonWage.toFixed(2)}</td>
-      <td>${subsidy.toFixed(2)}</td>
-      <td><b>${total.toFixed(2)}</b></td>`;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + s.period + '月结</td>' +
+      '<td>' + s.tank + '方</td>' +
+      '<td>' + s.from + '→' + s.to + '</td>' +
+      '<td>' + s.trips + '</td>' +
+      '<td>' + tons.toFixed(2) + '</td>' +
+      '<td>' + price + '</td>' +
+      '<td>' + tonWage.toFixed(2) + '</td>' +
+      '<td>' + subsidy.toFixed(2) + '</td>' +
+      '<td><b>' + total.toFixed(2) + '</b></td>';
     sumBody.appendChild(tr);
   });
 
-  const fuelMap = {};
-  data.forEach(r=>{
-    const period = settlePeriod(r.date);
-    if(!fuelMap[period]) fuelMap[period] = {period, trips:0, stdFuel:0, actualFuel:0};
+  var fuelMap = {};
+  allWork.forEach(function(r){
+    var period = settlePeriod(r.date);
+    if(!fuelMap[period]) fuelMap[period] = {period:period, trips:0, stdFuel:0, actualFuel:0};
     fuelMap[period].trips += Number(r.trips || 1);
     fuelMap[period].stdFuel += getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
   });
-  fuel.forEach(f=>{
-    const period = settlePeriod(f.date);
-    if(!fuelMap[period]) fuelMap[period] = {period, trips:0, stdFuel:0, actualFuel:0};
+  allFuel.forEach(function(f){
+    var period = settlePeriod(f.date);
+    if(!fuelMap[period]) fuelMap[period] = {period:period, trips:0, stdFuel:0, actualFuel:0};
     fuelMap[period].actualFuel += Number(f.liters);
   });
 
-  const fuelSumBody = document.querySelector('#fuelSumTable tbody');
+  var fuelSumBody = document.querySelector('#fuelSumTable tbody');
   fuelSumBody.innerHTML = '';
-  let totalStd = 0, totalActual = 0;
+  var totalStd = 0, totalActual = 0;
 
-  Object.values(fuelMap).sort((a,b)=>a.period.localeCompare(b.period)).forEach(s=>{
-    const actual = s.actualFuel || 0;
-    const diff = actual - s.stdFuel;
+  Object.values(fuelMap).sort(function(a,b){ return a.period.localeCompare(b.period); }).forEach(function(s){
+    var actual = s.actualFuel || 0;
+    var diff = actual - s.stdFuel;
     totalStd += s.stdFuel;
     totalActual += actual;
-    const diffClass = diff > 0 ? 'positive' : 'negative';
+    var diffClass = diff > 0 ? 'positive' : 'negative';
 
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${s.period}月结</td>
-      <td>${s.trips}</td>
-      <td>${s.stdFuel.toFixed(1)}</td>
-      <td>${actual.toFixed(1)}</td>
-      <td class="${diffClass}">${diff.toFixed(1)}</td>`;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + s.period + '月结</td>' +
+      '<td>' + s.trips + '</td>' +
+      '<td>' + s.stdFuel.toFixed(1) + '</td>' +
+      '<td>' + actual.toFixed(1) + '</td>' +
+      '<td class="' + diffClass + '">' + diff.toFixed(1) + '</td>';
     fuelSumBody.appendChild(tr);
   });
 
-  const overtimeByPeriod = {};
-  overtime.forEach(o=>{
-    const period = settlePeriod(o.date);
-    overtimeByPeriod[period] = (overtimeByPeriod[period] || 0) + Number(o.amount);
+  var overtimeByPeriod = {};
+  var leaveByPeriod = {};
+  allOvertime.forEach(function(o){
+    var period = settlePeriod(o.date);
+    var amt = Number(o.amount || 0);
+    if(amt < 0){
+      leaveByPeriod[period] = (leaveByPeriod[period] || 0) + Math.abs(amt);
+    }else{
+      overtimeByPeriod[period] = (overtimeByPeriod[period] || 0) + amt;
+    }
   });
 
-  const fixedSubsidy = 200 + 50;
-  const totalDeduction = 560 + 140 + 35 + 310;
+  var fixedSubsidy = 200 + 50;
+  var totalDeduction = 560 + 140 + 35 + 310;
 
-  const periods = new Set();
-  Object.keys(periodTonWage).forEach(p=>periods.add(p));
-  Object.keys(overtimeByPeriod).forEach(p=>periods.add(p));
+  var periods = {};
+  Object.keys(periodTonWage).forEach(function(p){ periods[p] = true; });
+  Object.keys(overtimeByPeriod).forEach(function(p){ periods[p] = true; });
+  Object.keys(leaveByPeriod).forEach(function(p){ periods[p] = true; });
+  Object.keys(periodTrips).forEach(function(p){ periods[p] = true; });
 
-  const payBody = document.querySelector('#payTable tbody');
+  var payBody = document.querySelector('#payTable tbody');
   payBody.innerHTML = '';
-  let totalGross = 0, totalNet = 0;
+  var totalGross = 0, totalNet = 0;
 
-  Array.from(periods).sort().forEach(period=>{
-    const tonAndSub = periodTonWage[period] || 0;
-    const ot = overtimeByPeriod[period] || 0;
-    const gross = tonAndSub + fixedSubsidy + ot;
-    const net = gross - totalDeduction;
+  Object.keys(periods).sort().forEach(function(period){
+    var tonAndSub = periodTonWage[period] || 0;
+    var ot = overtimeByPeriod[period] || 0;
+    var leave = leaveByPeriod[period] || 0;
+    var trips = periodTrips[period] || 0;
+    var bonus = getOverspeedBonus(trips);
+    var gross = tonAndSub + fixedSubsidy + ot + bonus - leave;
+    var net = gross - totalDeduction;
     totalGross += gross;
     totalNet += net;
 
-    const tr = document.createElement('tr');
-    
-    tr.innerHTML = `<td>${period}月结</td>
-      <td>${tonAndSub.toFixed(2)}</td>
-      <td>${fixedSubsidy.toFixed(2)}</td>
-      <td>${ot.toFixed(2)}</td>
-      <td><b>${gross.toFixed(2)}</b></td>
-      <td>-${totalDeduction.toFixed(2)}</td>
-      <td><b style="color:#d9363e">${net.toFixed(2)}</b></td>`;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + period + '月结</td>' +
+      '<td>' + tonAndSub.toFixed(2) + '</td>' +
+      '<td>' + fixedSubsidy.toFixed(2) + '</td>' +
+      '<td>-' + leave.toFixed(2) + '</td>' +
+      '<td>' + ot.toFixed(2) + '</td>' +
+      '<td>' + bonus.toFixed(2) + '</td>' +
+      '<td><b>' + gross.toFixed(2) + '</b></td>' +
+      '<td>-' + totalDeduction.toFixed(2) + '</td>' +
+      '<td><b style="color:#d9363e">' + net.toFixed(2) + '</b></td>';
     payBody.appendChild(tr);
   });
 
   document.getElementById('totalBox').innerHTML =
-    `吨工资及路面补贴合计：<span class="big">${grandTonAndSubsidy.toFixed(2)} 元</span><br>
-     <b>应发工资合计：${totalGross.toFixed(2)} 元</b>　
-     <b>实发工资合计：${totalNet.toFixed(2)} 元</b><br>
-     标准油耗合计：<b>${totalStd.toFixed(1)} L</b>　
-     实际加油合计：<b>${totalActual.toFixed(1)} L</b>　
-     差值（实际-标准）：<b class="${totalActual - totalStd > 0 ? 'positive' : 'negative'}">${(totalActual - totalStd).toFixed(1)} L</b>
-     <div class="hint">计价方式：${calcType === 'load' ? '按装货重量' : '按卸货重量'}；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；加班费已按24号月结周期计入。</div>`;
+    '吨工资及路面补贴合计：<span class="big">' + grandTonAndSubsidy.toFixed(2) + ' 元</span><br>' +
+     '<b>应发工资合计：' + totalGross.toFixed(2) + ' 元</b>　' +
+     '<b>实发工资合计：' + totalNet.toFixed(2) + ' 元</b><br>' +
+     '标准油耗合计：<b>' + totalStd.toFixed(1) + ' L</b>　' +
+     '实际加油合计：<b>' + totalActual.toFixed(1) + ' L</b>　' +
+     '差值（实际-标准）：<b class="' + (totalActual - totalStd > 0 ? 'positive' : 'negative') + '">' + (totalActual - totalStd).toFixed(1) + ' L</b>' +
+     '<div class="hint">计价方式：' + (calcType === 'load' ? '按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元（可手动填扣减），五险一金个人扣款1045元；加班费及超趟奖已按24号月结周期计入。</div>';
 }
 
-document.getElementById('date').value = new Date().toISOString().slice(0,10);
-document.getElementById('fuelDate').value = new Date().toISOString().slice(0,10);
-document.getElementById('overtimeDate').value = new Date().toISOString().slice(0,10);
+document.getElementById('date').value = todayStr();
+document.getElementById('fuelDate').value = todayStr();
+document.getElementById('overtimeDate').value = todayStr();
 document.getElementById('plate').value = localStorage.getItem(PLATE_KEY) || '';
 document.getElementById('driver').value = localStorage.getItem(DRIVER_KEY) || '';
 document.getElementById('tank').value = localStorage.getItem(TANK_KEY) || '39';
+document.getElementById('from').value = localStorage.getItem(FROM_KEY) || '逸盛';
+document.getElementById('to').value = localStorage.getItem(TO_KEY) || '高新';
 lastTank = document.getElementById('tank').value;
 lastPlate = document.getElementById('plate').value;
 lastDriver = document.getElementById('driver').value;
+lastFrom = document.getElementById('from').value;
+lastTo = document.getElementById('to').value;
 
 updateRememberedStyles();
-render();
+checkLoginOnLoad();
 </script>
 </body>
 </html>
