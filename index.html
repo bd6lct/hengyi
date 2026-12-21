@@ -136,7 +136,7 @@
     油耗基准：39方每趟比45方多3升（即45方=39方−3升）。<br>
     车牌、驾驶员、罐体、装货、卸货首次选定后自动记住（换设备也会带出）；修改车牌/驾驶员/罐体时会弹窗确认。<br>
     固定补贴：租房200、通讯50；五险一金个人扣款：养老560、医疗140、失业35、公积金310。加班费按24号月结周期录入，正常343元/天。<br>
-    超趟奖：按当月总趟数，37趟+300、41趟+600、44趟+800。<br>
+    超趟奖（车长奖）参考等级：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元；以上仅为参考等级，实际奖励请以手动录入的加班费和超趟奖金额为准。<br>
     使用过程如有问题请联系：752437159@qq.com或添加BD6LCT。
   </p>
 </div>
@@ -257,7 +257,7 @@
     <div><label>加班费金额（元）</label><input type="number" id="overtimeAmount" step="0.01" placeholder="如 343"></div>
   </div>
   <button class="orange" onclick="addOvertime()">添加加班费记录</button>
-  <p class="hint">超趟奖自动按当月总趟数计算：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元（按最高档）。</p>
+  <p class="hint">超趟奖（车长奖）参考等级：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元；以上仅为参考等级，实际奖励请以手动录入的加班费和超趟奖金额为准。</p>
 </div>
 
 <div class="box">
@@ -639,6 +639,41 @@ async function delRecord(id){
   await loadAll();
 }
 
+async function editRecord(id){
+  var r = workData.find(function(x){ return x.id === id; });
+  if(!r){ return; }
+  var newDate = prompt('修改日期（YYYY-MM-DD）：', r.date);
+  if(newDate === null) return;
+  var newTank = prompt('修改罐体（39或45）：', r.tank);
+  if(newTank === null) return;
+  var newFrom = prompt('修改装货单位（逸盛/新材料）：', r.from);
+  if(newFrom === null) return;
+  var newTo = prompt('修改卸货单位（高新/聚合物/双兔/逸通/恒鸣）：', r.to);
+  if(newTo === null) return;
+  var newPlate = prompt('修改车牌号：', r.plate || '');
+  if(newPlate === null) return;
+  var newDriver = prompt('修改驾驶员：', r.driver || '');
+  if(newDriver === null) return;
+  var newLoad = prompt('修改装货重量(吨)：', r.loadTons);
+  if(newLoad === null) return;
+  var newUnload = prompt('修改卸货重量(吨)：', r.unloadTons);
+  if(newUnload === null) return;
+
+  var res = await dbClient.from('work_records').update({
+    date: newDate.trim(),
+    tank: String(newTank).trim(),
+    from_place: newFrom.trim(),
+    to_place: newTo.trim(),
+    plate: newPlate.trim(),
+    driver: newDriver.trim(),
+    load_tons: parseFloat(newLoad) || 0,
+    unload_tons: parseFloat(newUnload) || 0
+  }).eq('id', id);
+  if(res.error){ alert('修改失败：' + res.error.message); return; }
+  alert('修改成功');
+  await loadAll();
+}
+
 async function addFuel(){
   var date = document.getElementById('fuelDate').value;
   var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
@@ -663,6 +698,26 @@ async function delFuel(id){
   await loadAll();
 }
 
+async function editFuel(id){
+  var f = fuelData.find(function(x){ return x.id === id; });
+  if(!f){ return; }
+  var newDate = prompt('修改加油日期（YYYY-MM-DD）：', f.date);
+  if(newDate === null) return;
+  var newLiters = prompt('修改加油升数(L)：', f.liters);
+  if(newLiters === null) return;
+  var newNote = prompt('修改备注：', f.note || '');
+  if(newNote === null) return;
+
+  var res = await dbClient.from('fuel_records').update({
+    date: newDate.trim(),
+    liters: parseFloat(newLiters) || 0,
+    note: newNote.trim()
+  }).eq('id', id);
+  if(res.error){ alert('修改失败：' + res.error.message); return; }
+  alert('修改成功');
+  await loadAll();
+}
+
 async function addOvertime(){
   var date = document.getElementById('overtimeDate').value;
   var amount = parseFloat(document.getElementById('overtimeAmount').value) || 0;
@@ -683,6 +738,23 @@ async function delOvertime(id){
   if(!confirm('确认删除这条加班费记录吗？')) return;
   var res = await dbClient.from('overtime_records').delete().eq('id', id);
   if(res.error){ alert('删除失败：' + res.error.message); return; }
+  await loadAll();
+}
+
+async function editOvertime(id){
+  var o = overtimeData.find(function(x){ return x.id === id; });
+  if(!o){ return; }
+  var newDate = prompt('修改加班日期（YYYY-MM-DD）：', o.date);
+  if(newDate === null) return;
+  var newAmount = prompt('修改金额(元)：', o.amount);
+  if(newAmount === null) return;
+
+  var res = await dbClient.from('overtime_records').update({
+    date: newDate.trim(),
+    amount: parseFloat(newAmount) || 0
+  }).eq('id', id);
+  if(res.error){ alert('修改失败：' + res.error.message); return; }
+  alert('修改成功');
   await loadAll();
 }
 
@@ -793,7 +865,8 @@ function render(){
     tr.innerHTML = '<td>' + f.date + '</td>' +
       '<td>' + Number(f.liters).toFixed(2) + '</td>' +
       '<td>' + (f.note || '-') + '</td>' +
-      '<td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delFuel(' + f.id + ')">删</button></td>';
+      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editFuel(' + f.id + ')">改</button>' +
+      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delFuel(' + f.id + ')">删</button></td>';
     fuelBody.appendChild(tr);
   });
 
@@ -812,7 +885,8 @@ function render(){
       '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + stdFuel.toFixed(1) + '</td>' +
-      '<td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delRecord(' + r.id + ')">删</button></td>';
+      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">改</button>' +
+      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删</button></td>';
     tbody.appendChild(tr);
   });
 
@@ -823,7 +897,8 @@ function render(){
     tr.innerHTML = '<td>' + o.date + '</td>' +
       '<td>' + settlePeriod(o.date) + '月结</td>' +
       '<td>' + Number(o.amount).toFixed(2) + '</td>' +
-      '<td><button class="red" style="padding:4px 8px;font-size:12px" onclick="delOvertime(' + o.id + ')">删</button></td>';
+      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOvertime(' + o.id + ')">改</button>' +
+      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOvertime(' + o.id + ')">删</button></td>';
     otBody.appendChild(tr);
   });
 
