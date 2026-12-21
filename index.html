@@ -6,7 +6,10 @@
 <title>PTA 吨工资及油耗统计</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  body{font-family:"Microsoft YaHei",Arial,sans-serif;margin:16px;background:#f5f6f8;color:#222}
+  body{font-family:"Microsoft YaHei",Arial,sans-serif;margin:12px;background:#f5f6f8;color:#222}
+  .top-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;background:#fff;padding:8px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:50}
+  .top-tabs button{flex:1;min-width:72px;margin:0;padding:8px 6px;font-size:14px;background:#eef1f5;color:#333}
+  .top-tabs button.active{background:#1677ff;color:#fff}
   .box{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
   h1{font-size:20px;text-align:center;margin:0 0 14px;letter-spacing:1px}
   h2{font-size:18px;margin:0 0 12px}
@@ -26,7 +29,7 @@
   button.red{background:#d9363e}
   button.green{background:#389e0d}
   button.orange{background:#fa8c16}
-  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;display:block;overflow-x:auto;white-space:nowrap}
   th,td{border:1px solid #ddd;padding:6px;text-align:center}
   th{background:#f0f3f7}
   .sum{font-size:15px;line-height:1.9}
@@ -80,219 +83,251 @@
 
 <div id="appArea" class="hidden">
 
-<div class="box">
-  <h1>PTA 吨工资及油耗统计</h1>
-  <h2>每日工作记录（24号月结）</h2>
-  <div style="margin-bottom:10px">
+  <div style="margin-bottom:10px;font-size:14px;">
     当前登录：<b id="currentUserText"></b>
-    <button class="gray" onclick="doLogout()">退出登录</button>
-    <button onclick="showChangePass()">修改密码</button>
+    <button class="gray" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="doLogout()">退出登录</button>
+    <button style="padding:6px 10px;font-size:13px;margin-top:0" onclick="showChangePass()">修改密码</button>
+    <button style="padding:6px 10px;font-size:13px;margin-top:0" onclick="loadAll()">刷新云端数据</button>
   </div>
 
-  <div id="workEditTip" class="editing-tip hidden">正在修改工作记录，改完点“保存修改”</div>
-
-  <div class="row row-2">
-    <div><label>车牌号</label><input type="text" id="plate" onchange="confirmPlateChange(this)" placeholder="如 浙A12345"></div>
-    <div><label>驾驶员</label><input type="text" id="driver" onchange="confirmDriverChange(this)" placeholder="请输入姓名"></div>
+  <div class="top-tabs">
+    <button class="active" id="subTabWork" onclick="switchSubTab('work')">工作</button>
+    <button id="subTabFuel" onclick="switchSubTab('fuel')">加油</button>
+    <button id="subTabDetail" onclick="switchSubTab('detail')">明细</button>
+    <button id="subTabOt" onclick="switchSubTab('ot')">加班/超趟</button>
+    <button id="subTabSum" onclick="switchSubTab('sum')">工资汇总</button>
+    <button id="subTabHelp" onclick="switchSubTab('help')">标准/说明</button>
   </div>
 
-  <div class="row row-2">
-    <div><label>日期</label><input type="date" id="date"></div>
-    <div><label>罐体</label>
-      <select id="tank" onchange="confirmTankChange(this)">
-        <option value="39">39方（小罐）</option>
-        <option value="45">45方（大罐）</option>
-      </select>
+  <!-- 工作录入 -->
+  <div id="subWork">
+    <div class="box">
+      <h2>每日工作记录（24号月结）</h2>
+      <div id="workEditTip" class="editing-tip hidden">正在修改工作记录，改完点“保存修改”</div>
+
+      <div class="row row-2">
+        <div><label>车牌号</label><input type="text" id="plate" onchange="confirmPlateChange(this)" placeholder="如 浙A12345"></div>
+        <div><label>驾驶员</label><input type="text" id="driver" onchange="confirmDriverChange(this)" placeholder="请输入姓名"></div>
+      </div>
+
+      <div class="row row-2">
+        <div><label>日期</label><input type="date" id="date"></div>
+        <div><label>罐体</label>
+          <select id="tank" onchange="confirmTankChange(this)">
+            <option value="39">39方（小罐）</option>
+            <option value="45">45方（大罐）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row row-2">
+        <div><label>装货单位</label>
+          <select id="from" onchange="saveFrom(this.value)">
+            <option value="逸盛">逸盛</option>
+            <option value="新材料">新材料</option>
+          </select>
+        </div>
+        <div><label>卸货单位</label>
+          <select id="to" onchange="saveTo(this.value)">
+            <option value="高新">高新</option>
+            <option value="聚合物">聚合物</option>
+            <option value="双兔">双兔</option>
+            <option value="逸通">逸通</option>
+            <option value="恒鸣">恒鸣</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row row-2">
+        <div><label>装货重量(吨)</label><input type="number" id="loadTons" step="0.01" placeholder="如 30.50"></div>
+        <div><label>卸货重量(吨)</label><input type="number" id="unloadTons" step="0.01" placeholder="如 30.20"></div>
+      </div>
+
+      <button id="workSubmitBtn" onclick="addRecord()">添加工作记录（默认1趟）</button>
+      <button class="hidden green" id="workSaveBtn" onclick="saveWorkEdit()">保存修改</button>
+      <button class="gray hidden" id="workCancelBtn" onclick="cancelWorkEdit()">取消修改</button>
+      <button class="red" onclick="clearAll()">清空全部（需三次确认）</button>
+
+      <p class="hint">
+        每提交一次算1趟；一天两趟就提交两次，明细分开显示。<br>
+        车牌、驾驶员、罐体修改时会弹窗确认，装货/卸货单位直接记住不弹窗。
+      </p>
     </div>
   </div>
 
-  <div class="row row-2">
-    <div><label>装货单位</label>
-      <select id="from" onchange="saveFrom(this.value)">
-        <option value="逸盛">逸盛</option>
-        <option value="新材料">新材料</option>
-      </select>
+  <!-- 加油 -->
+  <div id="subFuel" class="hidden">
+    <div class="box">
+      <h2>加油记录录入</h2>
+      <div id="fuelEditTip" class="editing-tip hidden">正在修改加油记录，改完点“保存修改”</div>
+      <div class="row row-3">
+        <div><label>加油日期</label><input type="date" id="fuelDate"></div>
+        <div><label>加油升数(L)</label><input type="number" id="fuelLiters" step="0.01" placeholder="如 320.5"></div>
+        <div><label>备注</label><input type="text" id="fuelNote" placeholder="如 中石化/车牌"></div>
+      </div>
+      <button id="fuelSubmitBtn" class="orange" onclick="addFuel()">添加加油记录</button>
+      <button id="fuelSaveBtn" class="green hidden" onclick="saveFuelEdit()">保存修改</button>
+      <button id="fuelCancelBtn" class="gray hidden" onclick="cancelFuelEdit()">取消修改</button>
     </div>
-    <div><label>卸货单位</label>
-      <select id="to" onchange="saveTo(this.value)">
-        <option value="高新">高新</option>
-        <option value="聚合物">聚合物</option>
-        <option value="双兔">双兔</option>
-        <option value="逸通">逸通</option>
-        <option value="恒鸣">恒鸣</option>
-      </select>
+
+    <div class="box">
+      <h2>加油明细</h2>
+      <table id="fuelTable">
+        <thead><tr><th>加油日期</th><th>升数(L)</th><th>备注</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
     </div>
   </div>
 
-  <div class="row row-2">
-    <div><label>装货重量(吨)</label><input type="number" id="loadTons" step="0.01" placeholder="如 30.50"></div>
-    <div><label>卸货重量(吨)</label><input type="number" id="unloadTons" step="0.01" placeholder="如 30.20"></div>
+  <!-- 明细 -->
+  <div id="subDetail" class="hidden">
+    <div class="box">
+      <h2>工作明细</h2>
+      <div style="margin-bottom:10px">
+        <label style="display:inline-block;margin-right:8px">查看月结周期</label>
+        <select id="periodFilter" onchange="render()" style="width:auto;display:inline-block">
+          <option value="current">当前月结周期</option>
+          <option value="all">全部</option>
+        </select>
+      </div>
+      <table id="detailTable">
+        <thead>
+          <tr>
+            <th>序号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
+            <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </div>
 
-  <button id="workSubmitBtn" onclick="addRecord()">添加工作记录（默认1趟）</button>
-  <button class="hidden green" id="workSaveBtn" onclick="saveWorkEdit()">保存修改</button>
-  <button class="gray hidden" id="workCancelBtn" onclick="cancelWorkEdit()">取消修改</button>
-  <button onclick="loadAll()">刷新云端数据</button>
-  <button class="red" onclick="clearAll()">清空全部（需三次确认）</button>
+  <!-- 加班/超趟 -->
+  <div id="subOt" class="hidden">
+    <div class="box">
+      <h2>加班费/超趟奖录入（按24号月结周期）</h2>
+      <div id="otEditTip" class="editing-tip hidden">正在修改加班费/超趟奖记录，改完点“保存修改”</div>
+      <div class="row row-3">
+        <div><label>加班日期（所属月结周期自动识别）</label><input type="date" id="overtimeDate"></div>
+        <div><label>加班费金额（元）</label><input type="number" id="overtimeAmount" step="0.01" placeholder="如 343"></div>
+        <div><label>超趟奖金额（元，手动录入）</label><input type="number" id="overtimeBonus" step="0.01" placeholder="如 300"></div>
+      </div>
+      <button id="otSubmitBtn" class="orange" onclick="addOvertime()">添加加班费/超趟奖记录</button>
+      <button id="otSaveBtn" class="green hidden" onclick="saveOvertimeEdit()">保存修改</button>
+      <button id="otCancelBtn" class="gray hidden" onclick="cancelOvertimeEdit()">取消修改</button>
+      <p class="hint">
+        加班费按24号月结周期手动录入，正常343元/天。
+        超趟奖参考等级：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元。<br>
+        但实际是否发超趟奖（如对班请假低于28趟没有超趟奖）以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
+      </p>
+    </div>
 
-  <p class="hint">
-    月结周期：上月25日～本月24日。<br>
-    每提交一次算1趟；一天两趟就提交两次，明细分开显示。<br>
-    补贴仅“逸盛”发车按趟：高新+20、双兔+20、聚合物+10；新材料无补贴。<br>
-    油耗基准：39方每趟比45方多3升（即45方=39方−3升）。<br>
-    固定补贴：租房200、通讯50；五险一金个人扣款：养老560、医疗140、失业35、公积金310。<br>
-    使用过程如有问题请联系：752437159@qq.com或添加BD6LCT。
-  </p>
-</div>
-
-<div class="box">
-  <h2>加油记录录入</h2>
-  <div id="fuelEditTip" class="editing-tip hidden">正在修改加油记录，改完点“保存修改”</div>
-  <div class="row row-3">
-    <div><label>加油日期</label><input type="date" id="fuelDate"></div>
-    <div><label>加油升数(L)</label><input type="number" id="fuelLiters" step="0.01" placeholder="如 320.5"></div>
-    <div><label>备注</label><input type="text" id="fuelNote" placeholder="如 中石化/车牌"></div>
+    <div class="box">
+      <h2>加班费/超趟奖明细</h2>
+      <table id="overtimeTable">
+        <thead><tr><th>日期</th><th>所属月结周期</th><th>加班费(元)</th><th>超趟奖(元)</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </div>
-  <button id="fuelSubmitBtn" class="orange" onclick="addFuel()">添加加油记录</button>
-  <button id="fuelSaveBtn" class="green hidden" onclick="saveFuelEdit()">保存修改</button>
-  <button id="fuelCancelBtn" class="gray hidden" onclick="cancelFuelEdit()">取消修改</button>
-</div>
 
-<div class="box">
-  <h2>加油明细</h2>
-  <table id="fuelTable">
-    <thead><tr><th>加油日期</th><th>升数(L)</th><th>备注</th><th>操作</th></tr></thead>
-    <tbody></tbody>
-  </table>
-</div>
+  <!-- 工资汇总 -->
+  <div id="subSum" class="hidden">
+    <div class="box">
+      <h2>吨工资汇总（按24号月结）</h2>
+      <label style="display:inline;margin-right:12px">
+        <input type="radio" name="calcType" value="load" checked onchange="render()" style="width:auto"> 按装货重量算
+      </label>
+      <label style="display:inline">
+        <input type="radio" name="calcType" value="unload" onchange="render()" style="width:auto"> 按卸货重量算
+      </label>
 
-<div class="box">
-  <h2>标准油耗对照表（每趟固定）</h2>
-  <table>
-    <thead><tr><th>装货单位</th><th>卸货单位</th><th>39方（小罐）</th><th>45方（大罐）</th></tr></thead>
-    <tbody>
-      <tr><td rowspan="5">逸盛</td><td>高新</td><td>94 L</td><td>91 L</td></tr>
-      <tr><td>聚合物</td><td>94 L</td><td>91 L</td></tr>
-      <tr><td>双兔</td><td>93 L</td><td>90 L</td></tr>
-      <tr><td>逸通</td><td>89 L</td><td>86 L</td></tr>
-      <tr><td>恒鸣</td><td>84 L</td><td>81 L</td></tr>
-      <tr><td rowspan="5">新材料</td><td>高新</td><td>88 L</td><td>85 L</td></tr>
-      <tr><td>聚合物</td><td>88 L</td><td>85 L</td></tr>
-      <tr><td>双兔</td><td>87 L</td><td>84 L</td></tr>
-      <tr><td>逸通</td><td>83 L</td><td>80 L</td></tr>
-      <tr><td>恒鸣</td><td>79 L</td><td>76 L</td></tr>
-    </tbody>
-  </table>
-</div>
+      <h3>吨工资汇总</h3>
+      <table id="sumTable">
+        <thead><tr><th>月结周期</th><th>罐体</th><th>线路</th><th>总趟数</th><th>计价吨数</th><th>单价</th><th>吨工资</th><th>路面补贴</th><th>合计</th></tr></thead>
+        <tbody></tbody>
+      </table>
 
-<div class="box">
-  <h2>工作明细</h2>
-  <div style="margin-bottom:10px">
-    <label style="display:inline-block;margin-right:8px">查看月结周期</label>
-    <select id="periodFilter" onchange="render()" style="width:auto;display:inline-block">
-      <option value="current">当前月结周期</option>
-      <option value="all">全部</option>
-    </select>
+      <h3>油耗汇总</h3>
+      <table id="fuelSumTable">
+        <thead><tr><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>差值(标准-实际)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <h2>按24号月结周期工资统计</h2>
+      <table id="payTable">
+        <thead>
+          <tr><th>月结周期</th><th>吨工资及路面补贴</th><th>固定补贴</th><th>加班费</th><th>超趟奖(手动)</th><th>应发工资合计</th><th>五险一金个人扣款</th><th>实发工资合计</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="sum" id="totalBox"></div>
+    </div>
   </div>
-  <table id="detailTable">
-    <thead>
-      <tr>
-        <th>序号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
-        <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th><th>操作</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-</div>
 
-<div class="box">
-  <h2>吨工资标准对照表（39方 / 45方）</h2>
-  <table>
-    <thead><tr><th>罐体</th><th>月趟数</th><th>高新</th><th>聚合物</th><th>双兔</th><th>逸通</th><th>恒鸣</th></tr></thead>
-    <tbody>
-      <tr><td rowspan="2">39方（小罐）</td><td>≥34趟</td><td>12.6</td><td>12.6</td><td>12.6</td><td>12.2</td><td>11.7</td></tr>
-      <tr><td>&lt;34趟</td><td>11.4</td><td>11.4</td><td>11.4</td><td>11.0</td><td>10.5</td></tr>
-      <tr><td rowspan="2">45方（大罐）</td><td>≥34趟</td><td>12.0</td><td>12.0</td><td>12.0</td><td>11.6</td><td>11.2</td></tr>
-      <tr><td>&lt;34趟</td><td>10.9</td><td>10.9</td><td>10.9</td><td>10.5</td><td>10.1</td></tr>
-    </tbody>
-  </table>
-</div>
+  <!-- 标准/说明 -->
+  <div id="subHelp" class="hidden">
+    <div class="box">
+      <h2>标准油耗对照表（每趟固定）</h2>
+      <table>
+        <thead><tr><th>装货单位</th><th>卸货单位</th><th>39方（小罐）</th><th>45方（大罐）</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="5">逸盛</td><td>高新</td><td>94 L</td><td>91 L</td></tr>
+          <tr><td>聚合物</td><td>94 L</td><td>91 L</td></tr>
+          <tr><td>双兔</td><td>93 L</td><td>90 L</td></tr>
+          <tr><td>逸通</td><td>89 L</td><td>86 L</td></tr>
+          <tr><td>恒鸣</td><td>84 L</td><td>81 L</td></tr>
+          <tr><td rowspan="5">新材料</td><td>高新</td><td>88 L</td><td>85 L</td></tr>
+          <tr><td>聚合物</td><td>88 L</td><td>85 L</td></tr>
+          <tr><td>双兔</td><td>87 L</td><td>84 L</td></tr>
+          <tr><td>逸通</td><td>83 L</td><td>80 L</td></tr>
+          <tr><td>恒鸣</td><td>79 L</td><td>76 L</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-<div class="box">
-  <h2>吨工资汇总（按24号月结）</h2>
-  <label style="display:inline;margin-right:12px">
-    <input type="radio" name="calcType" value="load" checked onchange="render()" style="width:auto"> 按装货重量算
-  </label>
-  <label style="display:inline">
-    <input type="radio" name="calcType" value="unload" onchange="render()" style="width:auto"> 按卸货重量算
-  </label>
+    <div class="box">
+      <h2>吨工资标准对照表（39方 / 45方）</h2>
+      <table>
+        <thead><tr><th>罐体</th><th>月趟数</th><th>高新</th><th>聚合物</th><th>双兔</th><th>逸通</th><th>恒鸣</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2">39方（小罐）</td><td>≥34趟</td><td>12.6</td><td>12.6</td><td>12.6</td><td>12.2</td><td>11.7</td></tr>
+          <tr><td>&lt;34趟</td><td>11.4</td><td>11.4</td><td>11.4</td><td>11.0</td><td>10.5</td></tr>
+          <tr><td rowspan="2">45方（大罐）</td><td>≥34趟</td><td>12.0</td><td>12.0</td><td>12.0</td><td>11.6</td><td>11.2</td></tr>
+          <tr><td>&lt;34趟</td><td>10.9</td><td>10.9</td><td>10.9</td><td>10.5</td><td>10.1</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-  <h3>吨工资汇总</h3>
-  <table id="sumTable">
-    <thead><tr><th>月结周期</th><th>罐体</th><th>线路</th><th>总趟数</th><th>计价吨数</th><th>单价</th><th>吨工资</th><th>路面补贴</th><th>合计</th></tr></thead>
-    <tbody></tbody>
-  </table>
+    <div class="box">
+      <h2>固定补贴与扣款类目（每月）</h2>
+      <table>
+        <thead><tr><th>类目</th><th>金额（元）</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>租房补贴</td><td>200.00</td><td>固定补贴</td></tr>
+          <tr><td>通讯补贴</td><td>50.00</td><td>固定补贴</td></tr>
+          <tr><td><b>补贴小计</b></td><td><b>250.00</b></td><td>每月固定</td></tr>
+          <tr><td>养老（个人）</td><td>-560.00</td><td>个人扣款</td></tr>
+          <tr><td>医疗（个人）</td><td>-140.00</td><td>个人扣款</td></tr>
+          <tr><td>失业（个人）</td><td>-35.00</td><td>个人扣款</td></tr>
+          <tr><td>公积金（个人）</td><td>-310.00</td><td>个人扣款</td></tr>
+          <tr><td><b>扣款小计</b></td><td><b>-1045.00</b></td><td>每月固定</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-  <h3>油耗汇总</h3>
-  <table id="fuelSumTable">
-    <thead><tr><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>差值(标准-实际)</th></tr></thead>
-    <tbody></tbody>
-  </table>
-</div>
-
-<div class="box">
-  <h2>固定补贴与扣款类目（每月）</h2>
-  <table>
-    <thead><tr><th>类目</th><th>金额（元）</th><th>说明</th></tr></thead>
-    <tbody>
-      <tr><td>租房补贴</td><td>200.00</td><td>固定补贴</td></tr>
-      <tr><td>通讯补贴</td><td>50.00</td><td>固定补贴</td></tr>
-      <tr><td><b>补贴小计</b></td><td><b>250.00</b></td><td>每月固定</td></tr>
-      <tr><td>养老（个人）</td><td>-560.00</td><td>个人扣款</td></tr>
-      <tr><td>医疗（个人）</td><td>-140.00</td><td>个人扣款</td></tr>
-      <tr><td>失业（个人）</td><td>-35.00</td><td>个人扣款</td></tr>
-      <tr><td>公积金（个人）</td><td>-310.00</td><td>个人扣款</td></tr>
-      <tr><td><b>扣款小计</b></td><td><b>-1045.00</b></td><td>每月固定</td></tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="box">
-  <h2>加班费/超趟奖录入（按24号月结周期）</h2>
-  <div id="otEditTip" class="editing-tip hidden">正在修改加班费/超趟奖记录，改完点“保存修改”</div>
-  <div class="row row-3">
-    <div><label>加班日期（所属月结周期自动识别）</label><input type="date" id="overtimeDate"></div>
-    <div><label>加班费金额（元）</label><input type="number" id="overtimeAmount" step="0.01" placeholder="如 343"></div>
-    <div><label>超趟奖金额（元，手动录入）</label><input type="number" id="overtimeBonus" step="0.01" placeholder="如 300"></div>
+    <div class="box">
+      <h2>说明</h2>
+      <p class="hint">
+        月结周期：上月25日～本月24日。<br>
+        补贴仅“逸盛”发车按趟：高新+20、双兔+20、聚合物+10；新材料无补贴。<br>
+        油耗基准：39方每趟比45方多3升（即45方=39方−3升）。<br>
+        使用过程如有问题请联系：752437159@qq.com或添加BD6LCT。
+      </p>
+    </div>
   </div>
-  <button id="otSubmitBtn" class="orange" onclick="addOvertime()">添加加班费/超趟奖记录</button>
-  <button id="otSaveBtn" class="green hidden" onclick="saveOvertimeEdit()">保存修改</button>
-  <button id="otCancelBtn" class="gray hidden" onclick="cancelOvertimeEdit()">取消修改</button>
-  <p class="hint">
-    加班费按24号月结周期手动录入，正常343元/天。
-    超趟奖参考等级：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元。<br>
-    但实际是否发超趟奖（如对班请假低于28趟没有超趟奖）以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
-  </p>
-</div>
-
-<div class="box">
-  <h2>加班费/超趟奖明细</h2>
-  <table id="overtimeTable">
-    <thead><tr><th>日期</th><th>所属月结周期</th><th>加班费(元)</th><th>超趟奖(元)</th><th>操作</th></tr></thead>
-    <tbody></tbody>
-  </table>
-</div>
-
-<div class="box">
-  <h2>按24号月结周期工资统计</h2>
-  <table id="payTable">
-    <thead>
-      <tr><th>月结周期</th><th>吨工资及路面补贴</th><th>固定补贴</th><th>加班费</th><th>超趟奖(手动)</th><th>应发工资合计</th><th>五险一金个人扣款</th><th>实发工资合计</th></tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-  <div class="sum" id="totalBox"></div>
-</div>
 
 </div>
 
@@ -329,6 +364,26 @@ var lastPlate = '';
 var lastDriver = '';
 var lastFrom = '逸盛';
 var lastTo = '高新';
+
+function switchSubTab(tab){
+  var map = {
+    work: 'subWork',
+    fuel: 'subFuel',
+    detail: 'subDetail',
+    ot: 'subOt',
+    sum: 'subSum',
+    help: 'subHelp'
+  };
+  Object.keys(map).forEach(function(k){
+    document.getElementById(map[k]).classList.add('hidden');
+    var btn = document.getElementById('subTab' + k.charAt(0).toUpperCase() + k.slice(1));
+    if(btn) btn.classList.remove('active');
+  });
+  document.getElementById(map[tab]).classList.remove('hidden');
+  var activeBtn = document.getElementById('subTab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+  if(activeBtn) activeBtn.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
 
 function loadUserPrefs(){
   if(!currentPhone){
@@ -455,6 +510,7 @@ function enterAppAfterLogin(){
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('appArea').classList.remove('hidden');
   document.getElementById('currentUserText').textContent = currentPhone + (isAdmin ? '（管理员）' : '');
+  switchSubTab('work');
   loadAll();
 }
 
@@ -491,7 +547,6 @@ async function doLogin(){
     await loadCloudPrefs();
     syncInputsFromPrefs();
 
-    // 不弹窗，按钮显示“登录成功”后自动进入主页
     btn.textContent = '登录成功';
     setTimeout(function(){
       enterAppAfterLogin();
@@ -589,6 +644,7 @@ async function checkLoginOnLoad(){
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('appArea').classList.remove('hidden');
   document.getElementById('currentUserText').textContent = currentPhone + (isAdmin ? '（管理员）' : '');
+  switchSubTab('work');
   await loadAll();
 }
 
@@ -655,6 +711,7 @@ function cancelWorkEdit(){
 function editRecord(id){
   var r = workData.find(function(x){ return x.id === id; });
   if(!r) return;
+  switchSubTab('work');
   showWorkEditMode(id);
   document.getElementById('date').value = r.date || '';
   document.getElementById('tank').value = r.tank || '39';
@@ -766,6 +823,7 @@ async function delRecord(id){
 function editFuel(id){
   var f = fuelData.find(function(x){ return x.id === id; });
   if(!f) return;
+  switchSubTab('fuel');
   editingFuelId = id;
   document.getElementById('fuelEditTip').classList.remove('hidden');
   document.getElementById('fuelSubmitBtn').classList.add('hidden');
@@ -852,6 +910,7 @@ async function delFuel(id){
 function editOvertime(id){
   var o = overtimeData.find(function(x){ return x.id === id; });
   if(!o) return;
+  switchSubTab('ot');
   editingOtId = id;
   document.getElementById('otEditTip').classList.remove('hidden');
   document.getElementById('otSubmitBtn').classList.add('hidden');
