@@ -337,7 +337,6 @@ var currentPhone = localStorage.getItem(AUTH_KEY) || '';
 var currentPass = localStorage.getItem(PASS_KEY) || '';
 var isAdmin = localStorage.getItem(IS_ADMIN_KEY) === '1';
 
-// 改为按手机号区分记忆，避免不同账号串号
 function userKey(base){
   return base + '_' + (currentPhone || 'guest');
 }
@@ -354,11 +353,7 @@ var lastTo = '高新';
 
 function loadUserPrefs(){
   if(!currentPhone){
-    lastTank = '39';
-    lastPlate = '';
-    lastDriver = '';
-    lastFrom = '逸盛';
-    lastTo = '高新';
+    lastTank = '39'; lastPlate = ''; lastDriver = ''; lastFrom = '逸盛'; lastTo = '高新';
     return;
   }
   lastTank = localStorage.getItem(userKey('hengyi_last_tank')) || '39';
@@ -438,14 +433,18 @@ async function doLogin(){
 
   var res = await dbClient.rpc('login_user', { p_phone: phone, p_password: pass });
   if(res.error){ alert('登录失败：' + res.error.message); return; }
+
   var data = res.data;
-  if(!data || !data.ok){ alert(data && data.msg ? data.msg : '登录失败'); return; }
+  var row = Array.isArray(data) ? data[0] : data;
+  var ok = row && (row.success === true || row.ok === true || row.phone);
 
-  currentPhone = phone;
+  if(!ok){ alert((row && (row.msg || row.message)) || '账号或密码错误'); return; }
+
+  currentPhone = row.phone || phone;
   currentPass = pass;
-  isAdmin = !!data.is_admin;
+  isAdmin = !!(row.is_admin || row.isAdmin);
 
-  localStorage.setItem(AUTH_KEY, phone);
+  localStorage.setItem(AUTH_KEY, currentPhone);
   localStorage.setItem(PASS_KEY, pass);
   localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
 
@@ -454,7 +453,7 @@ async function doLogin(){
 
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('appArea').classList.remove('hidden');
-  document.getElementById('currentUserText').textContent = phone + (isAdmin ? '（管理员）' : '');
+  document.getElementById('currentUserText').textContent = currentPhone + (isAdmin ? '（管理员）' : '');
   await loadAll();
 }
 
@@ -466,8 +465,13 @@ async function doRegister(){
 
   var res = await dbClient.rpc('register_user', { p_phone: phone, p_password: pass, p_name: name });
   if(res.error){ alert('注册失败：' + res.error.message); return; }
+
   var data = res.data;
-  if(!data || !data.ok){ alert(data && data.msg ? data.msg : '注册失败'); return; }
+  var row = Array.isArray(data) ? data[0] : data;
+  if(!row || (row.success !== true && row.ok !== true)){
+    alert((row && (row.msg || row.message)) || '注册失败');
+    return;
+  }
 
   alert('注册成功，请用手机号和密码登录');
   switchLoginTab('login');
@@ -485,11 +489,16 @@ async function showChangePass(){
   var res = await dbClient.rpc('change_password', {
     p_phone: currentPhone,
     p_old: oldPass,
-    p_new: newPass
+    p_new: newPass,
+    p_new_password: newPass
   });
   if(res.error){ alert('修改失败：' + res.error.message); return; }
   var data = res.data;
-  if(!data || !data.ok){ alert(data && data.msg ? data.msg : '修改失败'); return; }
+  var row = Array.isArray(data) ? data[0] : data;
+  if(!row || (row.success !== true && row.ok !== true)){
+    alert((row && (row.msg || row.message)) || '修改失败');
+    return;
+  }
 
   currentPass = newPass;
   localStorage.setItem(PASS_KEY, newPass);
@@ -511,7 +520,11 @@ async function checkLoginOnLoad(){
   }
 
   var res = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: currentPass });
-  if(res.error || !res.data || !res.data.ok){
+  var data = res.data;
+  var row = Array.isArray(data) ? data[0] : data;
+  var ok = !res.error && row && (row.success === true || row.ok === true || row.phone);
+
+  if(!ok){
     localStorage.removeItem(AUTH_KEY);
     localStorage.removeItem(PASS_KEY);
     localStorage.removeItem(IS_ADMIN_KEY);
@@ -520,7 +533,7 @@ async function checkLoginOnLoad(){
     return;
   }
 
-  isAdmin = !!res.data.is_admin;
+  isAdmin = !!(row.is_admin || row.isAdmin);
   localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
 
   loadUserPrefs();
@@ -769,9 +782,9 @@ function render(){
     });
   }
 
-  var data = filterValue === 'all' ? allWork : allWork.filter(function(r){ return settlePeriod(r.date) === currentPeriod; });
-  var fuel = filterValue === 'all' ? allFuel : allFuel.filter(function(f){ return settlePeriod(f.date) === currentPeriod; });
-  var overtime = filterValue === 'all' ? allOvertime : allOvertime.filter(function(o){ return settlePeriod(o.date) === currentPeriod; });
+  var data = filterValue === 'all' ? allWork : allWork.filter(function(r){ return settlePeriod(r.date) === (filterValue === 'current' ? currentPeriod : filterValue); });
+  var fuel = filterValue === 'all' ? allFuel : allFuel.filter(function(f){ return settlePeriod(f.date) === (filterValue === 'current' ? currentPeriod : filterValue); });
+  var overtime = filterValue === 'all' ? allOvertime : allOvertime.filter(function(o){ return settlePeriod(o.date) === (filterValue === 'current' ? currentPeriod : filterValue); });
 
   var fuelBody = document.querySelector('#fuelTable tbody');
   fuelBody.innerHTML = '';
