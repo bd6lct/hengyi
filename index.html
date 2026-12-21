@@ -451,7 +451,6 @@ function confirmDriverChange(inp){
   alert('默认驾驶员已改为：' + newVal);
 }
 
-// 新增：登录成功后延迟进入主页
 function enterAppAfterLogin(){
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('appArea').classList.remove('hidden');
@@ -492,16 +491,19 @@ async function doLogin(){
     await loadCloudPrefs();
     syncInputsFromPrefs();
 
-    // 先显示登录成功提示，再跳转
+    // 不弹窗，按钮显示“登录成功”后自动进入主页
     btn.textContent = '登录成功';
-    alert('登录成功');
     setTimeout(function(){
       enterAppAfterLogin();
-    }, 300);
-  } finally {
+      loggingIn = false;
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }, 800);
+  } catch(e){
     loggingIn = false;
     btn.disabled = false;
     btn.textContent = oldText;
+    alert('登录异常，请重试');
   }
 }
 
