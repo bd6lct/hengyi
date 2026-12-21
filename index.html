@@ -505,7 +505,6 @@ async function doLogin(){
     currentPhone = row.phone || phone;
     currentPass = pass;
     isAdmin = !!(row.is_admin || row.isAdmin);
-    // 按勾选决定是否在本机保存账号密码
     localStorage.setItem(AUTH_KEY, currentPhone);
     localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0');
     if(remember){
@@ -532,7 +531,7 @@ async function doLogin(){
   }
 }
 
-// ============ 修改后的注册函数：调用rpc register_user，不再直接insert表 ============
+// ========= 修改注册函数，调用rpc register_user =========
 async function doRegister(){
   var phone = document.getElementById('regPhone').value.trim();
   var name = document.getElementById('regName').value.trim();
@@ -540,26 +539,25 @@ async function doRegister(){
   if(!phone || !pass){ alert('请填写账号和密码'); return; }
   if(!name){ alert('请填写姓名'); return; }
 
-  var res = await dbClient.rpc('register_user', {
-    p_phone: phone,
-    p_name: name,
-    p_pwd: pass
+  const {data,error} = await dbClient.rpc('register_user',{
+    p_phone:phone,
+    p_name:name,
+    p_pwd:pass
   });
 
-  if(res.error){
-    alert('注册失败：' + res.error.message);
+  if(error){
+    alert('注册失败：'+error.message);
     return;
   }
-  var data = res.data;
-  var row = Array.isArray(data) ? data[0] : data;
-  if(!row || !row.ok){
-    alert((row && row.msg) || '注册失败');
-    return;
+  const ret = Array.isArray(data)?data[0]:data;
+  if(ret.ok){
+    alert('✅注册成功，请前往登录');
+    switchLoginTab('login');
+    document.getElementById('loginPhone').value = phone;
+    document.getElementById('loginPassword').value = '';
+  }else{
+    alert('❌'+(ret.msg||'注册失败'));
   }
-  alert('注册成功，请用账号和密码登录');
-  switchLoginTab('login');
-  document.getElementById('loginPhone').value = phone;
-  document.getElementById('loginPassword').value = '';
 }
 
 async function showChangePass(){
@@ -579,7 +577,6 @@ async function showChangePass(){
     return;
   }
   currentPass = newPass;
-  // 若本机还在记住密码，则同步更新本地保存的新密码
   if(localStorage.getItem(REMEMBER_KEY) !== '0'){
     localStorage.setItem(PASS_KEY, encodePwd(newPass));
   }
@@ -593,7 +590,6 @@ async function doLogout(){
   location.reload();
 }
 async function checkLoginOnLoad(){
-  // 回填登录框（即便自动登录失败，也方便用户直接重输）
   document.getElementById('loginPhone').value = currentPhone || '';
   document.getElementById('loginPassword').value = currentPass || '';
   document.getElementById('rememberMe').checked = savedRemember;
@@ -1089,4 +1085,12 @@ function render(){
     var tonWage = tons * price;
     var subsidy = getSubsidy(s.from, s.to) * s.trips;
     var total = tonWage + subsidy;
-    grandTon
+    grandTonAndSubsidy += total;
+    periodTonWage[s.period] = (periodTonWage[s.period] || 0) + total;
+    periodTrips[s.period] = (periodTrips[s.period] || 0) + s.trips;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + s.period + '月结</td>' +
+      '<td>' + s.tank + '方</td>' +
+      '<td>' + s.from + '→' + s.to + '</td>' +
+      '<td>' + s.trips + '</td>' +
+      '<td>' + tons.toFixed(2) + '</td>'
