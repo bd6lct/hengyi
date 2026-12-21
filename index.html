@@ -62,7 +62,7 @@
     <input type="text" id="loginPhone" placeholder="请输入手机号">
     <label>密码</label>
     <input type="password" id="loginPassword" placeholder="请输入密码">
-    <button onclick="doLogin()">登录</button>
+    <button onclick="doLogin()" id="loginSubmitBtn">登录</button>
     <p class="hint">登录后会记住账号密码，下次不用再登，除非点退出登录。</p>
   </div>
 
@@ -316,6 +316,7 @@ var editingOtId = null;
 var submittingWork = false;
 var submittingFuel = false;
 var submittingOt = false;
+var loggingIn = false;
 
 function userKey(base){ return base + '_' + (currentPhone || 'guest'); }
 
@@ -450,35 +451,58 @@ function confirmDriverChange(inp){
   alert('默认驾驶员已改为：' + newVal);
 }
 
+// 新增：登录成功后延迟进入主页
+function enterAppAfterLogin(){
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('appArea').classList.remove('hidden');
+  document.getElementById('currentUserText').textContent = currentPhone + (isAdmin ? '（管理员）' : '');
+  loadAll();
+}
+
 async function doLogin(){
+  if(loggingIn) return;
   var phone = document.getElementById('loginPhone').value.trim();
   var pass = document.getElementById('loginPassword').value.trim();
   if(!phone || !pass){ alert('请输入手机号和密码'); return; }
 
-  var res = await dbClient.rpc('login_user', { p_phone: phone, p_password: pass });
-  if(res.error){ alert('登录失败：' + res.error.message); return; }
+  loggingIn = true;
+  var btn = document.getElementById('loginSubmitBtn');
+  var oldText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '登录中...';
 
-  var data = res.data;
-  var row = Array.isArray(data) ? data[0] : data;
-  var ok = row && (row.success === true || row.ok === true || row.phone);
-  if(!ok){ alert((row && (row.msg || row.message)) || '账号或密码错误'); return; }
+  try{
+    var res = await dbClient.rpc('login_user', { p_phone: phone, p_password: pass });
+    if(res.error){ alert('登录失败：' + res.error.message); return; }
 
-  currentPhone = row.phone || phone;
-  currentPass = pass;
-  isAdmin = !!(row.is_admin || row.isAdmin);
+    var data = res.data;
+    var row = Array.isArray(data) ? data[0] : data;
+    var ok = row && (row.success === true || row.ok === true || row.phone);
+    if(!ok){ alert((row && (row.msg || row.message)) || '账号或密码错误'); return; }
 
-  localStorage.setItem(AUTH_KEY, currentPhone);
-  localStorage.setItem(PASS_KEY, pass);
-  localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
+    currentPhone = row.phone || phone;
+    currentPass = pass;
+    isAdmin = !!(row.is_admin || row.isAdmin);
 
-  loadUserPrefs();
-  await loadCloudPrefs();
-  syncInputsFromPrefs();
+    localStorage.setItem(AUTH_KEY, currentPhone);
+    localStorage.setItem(PASS_KEY, pass);
+    localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
 
-  document.getElementById('loginBox').classList.add('hidden');
-  document.getElementById('appArea').classList.remove('hidden');
-  document.getElementById('currentUserText').textContent = currentPhone + (isAdmin ? '（管理员）' : '');
-  await loadAll();
+    loadUserPrefs();
+    await loadCloudPrefs();
+    syncInputsFromPrefs();
+
+    // 先显示登录成功提示，再跳转
+    btn.textContent = '登录成功';
+    alert('登录成功');
+    setTimeout(function(){
+      enterAppAfterLogin();
+    }, 300);
+  } finally {
+    loggingIn = false;
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
 }
 
 async function doRegister(){
@@ -1177,7 +1201,7 @@ function render(){
      '标准油耗合计：<b>' + totalStd.toFixed(1) + ' L</b>　' +
      '实际加油合计：<b>' + totalActual.toFixed(1) + ' L</b>　' +
      '差值（标准-实际）：<b class="' + totalDiffClass + '">' + totalDiff.toFixed(1) + ' L</b>' +
-     '<div class="hint">计价方式：' + (calcType === 'load' ? '按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；超趟奖按手动录入金额计入。</div>';
+     '<div class="hint">计价方式：' + (calcType === 'load' ? '按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；超趟奖.加班费按手动录入金额计入。</div>';
 }
 
 document.getElementById('date').value = new Date().toISOString().slice(0,10);
