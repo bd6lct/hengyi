@@ -8,110 +8,64 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: #0f172a;
-    color: #e2e8f0;
-    padding: 20px;
-    max-width: 720px;
-    margin: 0 auto;
+    background: #f5f5f5; color: #333; padding: 20px; max-width: 720px; margin: 0 auto;
   }
-  h1 { font-size: 22px; text-align: center; margin: 10px 0 20px; color: #f8fafc; }
-  .card {
-    background: #1e293b;
-    border-radius: 14px;
-    padding: 18px;
-    margin-bottom: 16px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  }
+  h1 { font-size: 22px; text-align: center; margin: 10px 0 20px; color: #1a1a2e; }
+  .card { background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
   .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-  .tab {
-    flex: 1; padding: 12px; text-align: center; background: #334155;
-    border-radius: 10px; cursor: pointer; font-size: 15px; color: #cbd5e1;
-  }
-  .tab.active { background: #2563eb; color: #fff; font-weight: bold; }
+  .tab { flex: 1; padding: 12px; text-align: center; background: #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 15px; color: #475569; }
+  .tab.active { background: #1a1a2e; color: #fff; font-weight: bold; }
   .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; }
-  .field input, .field select, .field textarea {
-    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569;
-    background: #0f172a; color: #f1f5f9; font-size: 15px; outline: none;
-  }
-  .btn {
-    width: 100%; padding: 14px; border: none; border-radius: 10px;
-    background: #2563eb; color: #fff; font-size: 16px; font-weight: bold;
-    cursor: pointer; margin-top: 6px;
-  }
-  .btn:active { opacity: 0.8; }
-  .btn.secondary { background: #475569; }
+  .field label { display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; }
+  .field input, .field select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font-size: 15px; outline: none; }
+  .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; background: #1a1a2e; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+  .btn.secondary { background: #64748b; }
   .btn.danger { background: #dc2626; }
-  .btn + .btn { margin-top: 10px; }
   .row { display: flex; gap: 10px; }
   .row .field { flex: 1; }
   .hidden { display: none !important; }
-  .item {
-    background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px;
-    font-size: 14px; line-height: 1.6;
-  }
+  .item { background: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; border: 1px solid #e2e8f0; }
   .item .actions { margin-top: 8px; text-align: right; }
-  .item .actions button {
-    padding: 6px 12px; font-size: 13px; border-radius: 8px; border: none;
-    background: #dc2626; color: #fff; cursor: pointer;
-  }
-  .summary-row {
-    display: flex; justify-content: space-between; padding: 10px 0;
-    border-bottom: 1px solid #334155; font-size: 15px;
-  }
-  .summary-row.bold { font-weight: bold; color: #f8fafc; font-size: 17px; }
-  .empty { text-align: center; color: #64748b; padding: 30px 0; font-size: 14px; }
-  .toast {
-    position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);
-    background: rgba(15,23,42,0.95); color: #fff; padding: 12px 20px;
-    border-radius: 10px; font-size: 14px; z-index: 999; max-width: 90%;
-    border: 1px solid #475569;
-  }
-  .filter-bar {
-    display: flex; gap: 10px; margin-bottom: 14px; align-items: center;
-  }
-  .filter-bar select { flex: 1; }
+  .item .actions button { padding: 6px 12px; font-size: 13px; border-radius: 8px; border: none; background: #dc2626; color: #fff; cursor: pointer; }
+  .summary-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e2e8f0; font-size: 15px; }
+  .summary-row.bold { font-weight: bold; color: #1a1a2e; font-size: 17px; }
+  .empty { text-align: center; color: #94a3b8; padding: 30px 0; font-size: 14px; }
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: rgba(30,41,59,0.95); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 14px; z-index: 999; max-width: 90%; }
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; }
+  .filter-bar select { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; background:#fff; }
   .switch-group { display: flex; gap: 8px; margin-bottom: 14px; }
-  .switch-btn {
-    flex: 1; padding: 10px; text-align: center; border-radius: 8px;
-    background: #334155; color: #cbd5e1; cursor: pointer; font-size: 14px;
-  }
-  .switch-btn.active { background: #2563eb; color: #fff; }
+  .switch-btn { flex: 1; padding: 10px; text-align: center; border-radius: 8px; background: #e2e8f0; color: #475569; cursor: pointer; font-size: 14px; }
+  .switch-btn.active { background: #1a1a2e; color: #fff; }
 </style>
 </head>
 <body>
 
 <h1 id="pageTitle">PTA 吨工资及油耗统计</h1>
 
-<!-- 登录/注册 -->
 <div id="loginBox" class="card">
   <div class="tabs">
     <div class="tab active" id="tabLogin" onclick="switchAuth('login')">登录</div>
     <div class="tab" id="tabRegister" onclick="switchAuth('register')">注册</div>
   </div>
-
   <div id="loginForm">
-    <div class="field"><label>手机号</label><input id="loginPhone" type="tel" placeholder="输入手机号"></div>
-    <div class="field"><label>密码</label><input id="loginPassword" type="password" placeholder="输入密码"></div>
+    <div class="field"><label>手机号</label><input id="loginPhone" type="tel"></div>
+    <div class="field"><label>密码</label><input id="loginPassword" type="password"></div>
     <button class="btn" onclick="handleLogin()">登录</button>
   </div>
-
   <div id="registerForm" class="hidden">
-    <div class="field"><label>手机号</label><input id="regPhone" type="tel" placeholder="输入手机号"></div>
-    <div class="field"><label>姓名</label><input id="regName" type="text" placeholder="输入姓名"></div>
-    <div class="field"><label>密码（至少6位）</label><input id="regPassword" type="password" placeholder="输入密码"></div>
+    <div class="field"><label>手机号</label><input id="regPhone" type="tel"></div>
+    <div class="field"><label>姓名</label><input id="regName" type="text"></div>
+    <div class="field"><label>密码（至少6位）</label><input id="regPassword" type="password"></div>
     <button class="btn" onclick="handleRegister()">注册</button>
   </div>
 </div>
 
-<!-- 主界面 -->
 <div id="app" class="hidden">
-
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <div>
         <div id="userNameDisplay" style="font-weight:bold;font-size:16px;"></div>
-        <div id="userPhoneDisplay" style="font-size:13px;color:#94a3b8;"></div>
+        <div id="userPhoneDisplay" style="font-size:13px;color:#64748b;"></div>
       </div>
       <button class="btn secondary" style="width:auto;padding:8px 14px;font-size:13px;" onclick="handleLogout()">退出</button>
     </div>
@@ -124,50 +78,36 @@
     <div class="tab" id="tabProfile" onclick="switchMain('profile')">我的</div>
   </div>
 
-  <!-- 录入页 -->
   <div id="mainEntry">
     <div class="card">
       <div style="font-weight:bold;margin-bottom:12px;">常用信息（自动记忆）</div>
       <div class="row">
-        <div class="field"><label>车牌号</label><input id="plateInput" placeholder="如 浙A12345"></div>
-        <div class="field"><label>驾驶员</label><input id="driverInput" placeholder="姓名"></div>
+        <div class="field"><label>车牌号</label><input id="plateInput"></div>
+        <div class="field"><label>驾驶员</label><input id="driverInput"></div>
       </div>
       <div class="field">
         <label>罐体</label>
         <select id="tankSelect">
-          <option value="39方">39方（小罐）</option>
-          <option value="45方">45方（大罐）</option>
+          <option value="39">39方（小罐）</option>
+          <option value="45">45方（大罐）</option>
         </select>
       </div>
     </div>
 
     <div class="card">
       <div style="font-weight:bold;margin-bottom:12px;">工作记录（每次提交 = 1 趟）</div>
+      <div class="field"><label>日期</label><input id="workDate" type="date"></div>
       <div class="row">
-        <div class="field"><label>日期</label><input id="workDate" type="date"></div>
-      </div>
-      <div class="row">
-        <div class="field">
-          <label>装货单位</label>
-          <select id="loadUnitSelect">
-            <option value="逸盛">逸盛</option>
-            <option value="新材料">新材料</option>
-          </select>
+        <div class="field"><label>装货单位</label>
+          <select id="loadUnitSelect"><option value="逸盛">逸盛</option><option value="新材料">新材料</option></select>
         </div>
-        <div class="field">
-          <label>卸货单位</label>
-          <select id="unloadUnitSelect">
-            <option value="高新">高新</option>
-            <option value="聚合物">聚合物</option>
-            <option value="双兔">双兔</option>
-            <option value="逸通">逸通</option>
-            <option value="恒鸣">恒鸣</option>
-          </select>
+        <div class="field"><label>卸货单位</label>
+          <select id="unloadUnitSelect"><option value="高新">高新</option><option value="聚合物">聚合物</option><option value="双兔">双兔</option><option value="逸通">逸通</option><option value="恒鸣">恒鸣</option></select>
         </div>
       </div>
       <div class="row">
-        <div class="field"><label>装货重量(吨)</label><input id="loadWeight" type="number" step="0.01" placeholder="如 30.5"></div>
-        <div class="field"><label>卸货重量(吨)</label><input id="unloadWeight" type="number" step="0.01" placeholder="如 30.2"></div>
+        <div class="field"><label>装货重量(吨)</label><input id="loadWeight" type="number" step="0.01"></div>
+        <div class="field"><label>卸货重量(吨)</label><input id="unloadWeight" type="number" step="0.01"></div>
       </div>
       <button class="btn" onclick="submitWork()">提交工作记录</button>
     </div>
@@ -176,8 +116,8 @@
       <div style="font-weight:bold;margin-bottom:12px;">加油记录</div>
       <div class="field"><label>加油日期</label><input id="fuelDate" type="date"></div>
       <div class="row">
-        <div class="field"><label>升数(L)</label><input id="fuelLiters" type="number" step="0.1" placeholder="如 120.5"></div>
-        <div class="field"><label>备注</label><input id="fuelRemark" placeholder="选填"></div>
+        <div class="field"><label>升数(L)</label><input id="fuelLiters" type="number" step="0.1"></div>
+        <div class="field"><label>备注</label><input id="fuelRemark"></div>
       </div>
       <button class="btn" onclick="submitFuel()">提交加油记录</button>
     </div>
@@ -185,19 +125,16 @@
     <div class="card">
       <div style="font-weight:bold;margin-bottom:12px;">加班费 / 请假扣减</div>
       <div class="row">
-        <div class="field"><label>加班费(元)</label><input id="overtimePay" type="number" step="0.01" placeholder="正常343/天"></div>
-        <div class="field"><label>请假天数</label><input id="leaveDays" type="number" step="0.5" placeholder="自动估算" oninput="onLeaveDaysInput()"></div>
+        <div class="field"><label>加班费(元)</label><input id="overtimePay" type="number" step="0.01"></div>
+        <div class="field"><label>请假天数</label><input id="leaveDays" type="number" step="0.5" oninput="onLeaveDaysInput()"></div>
       </div>
-      <div class="field"><label>请假扣减(元)</label><input id="leaveDeduct" type="number" step="0.01" placeholder="可手填覆盖"></div>
+      <div class="field"><label>请假扣减(元)</label><input id="leaveDeduct" type="number" step="0.01"></div>
       <button class="btn" onclick="submitOvertime()">提交加班/请假</button>
     </div>
   </div>
 
-  <!-- 明细页 -->
   <div id="mainDetail" class="hidden">
-    <div class="filter-bar">
-      <select id="detailPeriodSelect" onchange="renderDetail()"></select>
-    </div>
+    <div class="filter-bar"><select id="detailPeriodSelect" onchange="renderDetail()"></select></div>
     <div class="tabs">
       <div class="tab active" id="dTabWork" onclick="switchDetailTab('work')">工作</div>
       <div class="tab" id="dTabFuel" onclick="switchDetailTab('fuel')">加油</div>
@@ -206,11 +143,8 @@
     <div id="detailList"></div>
   </div>
 
-  <!-- 汇总页 -->
   <div id="mainSummary" class="hidden">
-    <div class="filter-bar">
-      <select id="summaryPeriodSelect" onchange="renderSummary()"></select>
-    </div>
+    <div class="filter-bar"><select id="summaryPeriodSelect" onchange="renderSummary()"></select></div>
     <div class="switch-group">
       <div class="switch-btn active" id="wLoad" onclick="setWeightMode('load')">按装货重量</div>
       <div class="switch-btn" id="wUnload" onclick="setWeightMode('unload')">按卸货重量</div>
@@ -219,7 +153,6 @@
     <div class="card" id="fuelSummaryCard"></div>
   </div>
 
-  <!-- 我的页 -->
   <div id="mainProfile" class="hidden">
     <div class="card">
       <div class="summary-row"><span>账号</span><span id="profilePhone"></span></div>
@@ -227,14 +160,11 @@
       <div class="summary-row"><span>角色</span><span id="profileRole"></span></div>
     </div>
     <div class="card">
-      <div class="field"><label>新密码（至少6位）</label><input id="newPassword" type="password" placeholder="输入新密码"></div>
+      <div class="field"><label>新密码（至少6位）</label><input id="newPassword" type="password"></div>
       <button class="btn" onclick="changePassword()">修改密码</button>
     </div>
-    <div class="card">
-      <button class="btn danger" onclick="clearAllData()">清空全部数据（三次确认）</button>
-    </div>
+    <div class="card"><button class="btn danger" onclick="clearAllData()">清空全部数据（三次确认）</button></div>
   </div>
-
 </div>
 
 <script>
@@ -245,21 +175,19 @@ let currentUser = JSON.parse(localStorage.getItem('pta_user') || 'null');
 let currentDetailTab = 'work';
 let currentWeightMode = 'load';
 
-// 标准表
 const RATE = {
-  '39方': { '高新':[12.6,11.4], '聚合物':[12.6,11.4], '双兔':[12.6,11.4], '逸通':[12.2,11.0], '恒鸣':[11.7,10.5] },
-  '45方': { '高新':[12.0,10.9], '聚合物':[12.0,10.9], '双兔':[12.0,10.9], '逸通':[11.6,10.5], '恒鸣':[11.2,10.1] }
+  '39': { '高新':[12.6,11.4], '聚合物':[12.6,11.4], '双兔':[12.6,11.4], '逸通':[12.2,11.0], '恒鸣':[11.7,10.5] },
+  '45': { '高新':[12.0,10.9], '聚合物':[12.0,10.9], '双兔':[12.0,10.9], '逸通':[11.6,10.5], '恒鸣':[11.2,10.1] }
 };
 const FUEL_STD = {
-  '39方': { '逸盛':{'高新':94,'聚合物':94,'双兔':93,'逸通':89,'恒鸣':84}, '新材料':{'高新':88,'聚合物':88,'双兔':87,'逸通':83,'恒鸣':79} },
-  '45方': { '逸盛':{'高新':91,'聚合物':91,'双兔':90,'逸通':86,'恒鸣':81}, '新材料':{'高新':85,'聚合物':85,'双兔':84,'逸通':80,'恒鸣':76} }
+  '39': { '逸盛':{'高新':94,'聚合物':94,'双兔':93,'逸通':89,'恒鸣':84}, '新材料':{'高新':88,'聚合物':88,'双兔':87,'逸通':83,'恒鸣':79} },
+  '45': { '逸盛':{'高新':91,'聚合物':91,'双兔':90,'逸通':86,'恒鸣':81}, '新材料':{'高新':85,'聚合物':85,'双兔':84,'逸通':80,'恒鸣':76} }
 };
 const ROAD_SUB = { '高新':20, '双兔':20, '聚合物':10, '逸通':0, '恒鸣':0 };
 
 function toast(msg) {
   const el = document.createElement('div');
-  el.className = 'toast';
-  el.textContent = msg;
+  el.className = 'toast'; el.textContent = msg;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2500);
 }
@@ -267,27 +195,18 @@ function toast(msg) {
 async function supabaseRpc(fnName, params) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
     method: 'POST',
-    headers: {
-      'apikey': SUPABASE_KEY,
-      'Authorization': `Bearer ${SUPABASE_KEY}`,
-      'Content-Type': 'application/json'
-    },
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(params)
   });
   const text = await res.text();
-  let data;
-  try { data = JSON.parse(text); } catch(e) { data = text; }
-  if (!res.ok) {
-    throw new Error((data && (data.message || data.hint)) || text || ('HTTP ' + res.status));
-  }
+  let data; try { data = JSON.parse(text); } catch(e) { data = text; }
+  if (!res.ok) throw new Error((data && (data.message || data.hint)) || text || ('HTTP ' + res.status));
   return data;
 }
 
 async function supabaseSelect(table, query = '') {
   const url = `${SUPABASE_URL}/rest/v1/${table}${query ? '?' + query : ''}`;
-  const res = await fetch(url, {
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
-  });
+  const res = await fetch(url, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } });
   const data = await res.json();
   if (!res.ok) throw new Error((data && (data.message || data.hint)) || '查询失败');
   return data;
@@ -296,25 +215,18 @@ async function supabaseSelect(table, query = '') {
 async function supabaseInsert(table, row) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
     method: 'POST',
-    headers: {
-      'apikey': SUPABASE_KEY,
-      'Authorization': `Bearer ${SUPABASE_KEY}`,
-      'Content-Type': 'application/json',
-      'Prefer': 'return=representation'
-    },
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
     body: JSON.stringify(row)
   });
   const text = await res.text();
-  let data;
-  try { data = JSON.parse(text); } catch(e) { data = text; }
+  let data; try { data = JSON.parse(text); } catch(e) { data = text; }
   if (!res.ok) throw new Error((data && (data.message || data.hint)) || '插入失败');
   return data;
 }
 
 async function supabaseDelete(table, query) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
-    method: 'DELETE',
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+    method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
   });
   if (!res.ok) throw new Error('删除失败');
 }
@@ -335,7 +247,7 @@ function getPeriod(dateStr) {
 }
 
 function switchAuth(mode) {
-  document.getElementById('loginBox').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#loginBox .tab').forEach(t => t.classList.remove('active'));
   if (mode === 'login') {
     document.getElementById('tabLogin').classList.add('active');
     document.getElementById('loginForm').classList.remove('hidden');
@@ -366,9 +278,7 @@ async function handleLogin() {
     } else {
       toast('登录失败：返回数据异常');
     }
-  } catch (err) {
-    toast('登录出错：' + (err.message || '网络错误'));
-  }
+  } catch (err) { toast('登录出错：' + (err.message || '网络错误')); }
 }
 
 async function handleRegister() {
@@ -388,9 +298,7 @@ async function handleRegister() {
     } else {
       toast((row && row.message) || '注册失败');
     }
-  } catch (err) {
-    toast('注册出错：' + (err.message || '网络错误'));
-  }
+  } catch (err) { toast('注册出错：' + (err.message || '网络错误')); }
 }
 
 function handleLogout() {
@@ -415,9 +323,7 @@ function switchMain(page) {
 
 function switchDetailTab(tab) {
   currentDetailTab = tab;
-  ['work','fuel','ot'].forEach(t => {
-    document.getElementById('dTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.remove('active');
-  });
+  ['work','fuel','ot'].forEach(t => document.getElementById('dTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.remove('active'));
   document.getElementById('dTab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
   renderDetail();
 }
@@ -429,7 +335,7 @@ function initApp() {
   document.getElementById('fuelDate').value = todayStr();
   document.getElementById('plateInput').value = localStorage.getItem('pta_plate') || '';
   document.getElementById('driverInput').value = localStorage.getItem('pta_driver') || '';
-  document.getElementById('tankSelect').value = localStorage.getItem('pta_tank') || '39方';
+  document.getElementById('tankSelect').value = localStorage.getItem('pta_tank') || '39';
   document.getElementById('profilePhone').textContent = currentUser.phone;
   document.getElementById('profileName').textContent = currentUser.name || '';
   document.getElementById('profileRole').textContent = currentUser.is_admin ? '管理员' : '普通用户';
@@ -452,44 +358,28 @@ async function submitWork() {
   const unloadUnit = document.getElementById('unloadUnitSelect').value;
   const lw = parseFloat(document.getElementById('loadWeight').value);
   const uw = parseFloat(document.getElementById('unloadWeight').value);
-
   if (!plate || !driver || !date || isNaN(lw) || isNaN(uw) || lw <= 0 || uw <= 0) {
     toast('请填写完整且重量为正数'); return;
   }
-
-  const doSubmit = async () => {
-    try {
-      await supabaseInsert('work_records', {
-        owner_phone: currentUser.phone,
-        owner_account: currentUser.phone,
-        date, tank,
-        load_unit: loadUnit,
-        unload_unit: unloadUnit,
-        plate, driver,
-        load_weight: lw,
-        unload_weight: uw
-      });
-      localStorage.setItem('pta_plate', plate);
-      localStorage.setItem('pta_driver', driver);
-      localStorage.setItem('pta_tank', tank);
-      toast('已提交 1 趟');
-      document.getElementById('loadWeight').value = '';
-      document.getElementById('unloadWeight').value = '';
-    } catch (err) {
-      toast('提交失败：' + (err.message || '网络错误'));
-    }
-  };
-
-  // 记忆确认
-  const oldPlate = localStorage.getItem('pta_plate') || '';
-  const oldDriver = localStorage.getItem('pta_driver') || '';
-  const oldTank = localStorage.getItem('pta_tank') || '39方';
-  const needConfirm = (plate !== oldPlate) || (driver !== oldDriver) || (tank !== oldTank);
-  if (needConfirm) {
-    if (confirm('确认更新记忆的车牌/驾驶员/罐体？')) doSubmit();
-  } else {
-    doSubmit();
-  }
+  try {
+    await supabaseInsert('work_records', {
+      owner_phone: currentUser.phone,
+      "板": tank,
+      "司机": driver,
+      from_place: loadUnit,
+      to_place: unloadUnit,
+      load_tons: lw,
+      unload_tons: uw,
+      plate: plate,
+      created_at: date + 'T00:00:00'
+    });
+    localStorage.setItem('pta_plate', plate);
+    localStorage.setItem('pta_driver', driver);
+    localStorage.setItem('pta_tank', tank);
+    toast('已提交 1 趟');
+    document.getElementById('loadWeight').value = '';
+    document.getElementById('unloadWeight').value = '';
+  } catch (err) { toast('提交失败：' + (err.message || '网络错误')); }
 }
 
 async function submitFuel() {
@@ -498,17 +388,11 @@ async function submitFuel() {
   const remark = document.getElementById('fuelRemark').value.trim();
   if (!date || isNaN(liters) || liters <= 0) { toast('请填写有效升数'); return; }
   try {
-    await supabaseInsert('fuel_records', {
-      owner_phone: currentUser.phone,
-      owner_account: currentUser.phone,
-      date, liters, remark
-    });
+    await supabaseInsert('fuel_records', { owner_phone: currentUser.phone, date, liters, remark });
     toast('加油已提交');
     document.getElementById('fuelLiters').value = '';
     document.getElementById('fuelRemark').value = '';
-  } catch (err) {
-    toast('提交失败：' + (err.message || '网络错误'));
-  }
+  } catch (err) { toast('提交失败：' + (err.message || '网络错误')); }
 }
 
 async function submitOvertime() {
@@ -518,28 +402,21 @@ async function submitOvertime() {
   if (op <= 0 && ld <= 0) { toast('请填写加班费或请假扣减'); return; }
   try {
     await supabaseInsert('overtime_records', {
-      owner_phone: currentUser.phone,
-      owner_account: currentUser.phone,
-      date: todayStr(),
-      overtime_pay: op,
-      leave_deduct: ld,
-      leave_days: days
+      owner_phone: currentUser.phone, date: todayStr(),
+      overtime_pay: op, leave_deduct: ld, leave_days: days
     });
     toast('已提交');
     document.getElementById('overtimePay').value = '';
     document.getElementById('leaveDays').value = '';
     document.getElementById('leaveDeduct').value = '';
-  } catch (err) {
-    toast('提交失败：' + (err.message || '网络错误'));
-  }
+  } catch (err) { toast('提交失败：' + (err.message || '网络错误')); }
 }
 
 let detailWorks = [], detailFuels = [], detailOts = [];
 
 async function loadDetail() {
   const filter = currentUser.is_admin ? '' : `owner_phone=eq.${currentUser.phone}`;
-  const order = 'order=date.desc';
-  const q = filter ? `${filter}&${order}` : order;
+  const q = filter ? `${filter}&order=created_at.desc` : 'order=created_at.desc';
   try {
     const [w, f, o] = await Promise.all([
       supabaseSelect('work_records', q),
@@ -548,7 +425,7 @@ async function loadDetail() {
     ]);
     detailWorks = w || []; detailFuels = f || []; detailOts = o || [];
     const periods = new Set();
-    detailWorks.forEach(x => periods.add(getPeriod(x.date)));
+    detailWorks.forEach(x => periods.add(getPeriod(x.created_at || x.date)));
     detailFuels.forEach(x => periods.add(getPeriod(x.date)));
     detailOts.forEach(x => periods.add(getPeriod(x.date)));
     periods.add(getPeriod(todayStr()));
@@ -558,41 +435,40 @@ async function loadDetail() {
     sel.innerHTML = '<option value="ALL">全部周期</option>' + sorted.map(p => `<option value="${p}">${p}</option>`).join('');
     sel.value = (prev && [...sel.options].some(o => o.value === prev)) ? prev : (sorted[0] || 'ALL');
     renderDetail();
-  } catch (err) {
-    toast('加载失败：' + (err.message || '网络错误'));
-  }
+  } catch (err) { toast('加载失败：' + (err.message || '网络错误')); }
 }
 
 function renderDetail() {
   const p = document.getElementById('detailPeriodSelect').value;
-  const filterByPeriod = arr => p === 'ALL' ? arr : arr.filter(x => getPeriod(x.date) === p);
+  const filterByPeriod = arr => p === 'ALL' ? arr : arr.filter(x => getPeriod(x.created_at || x.date) === p);
   const el = document.getElementById('detailList');
   let html = '';
 
   if (currentDetailTab === 'work') {
     const arr = filterByPeriod(detailWorks);
     if (!arr.length) html = '<div class="empty">暂无工作记录</div>';
-    else html = arr.map(x => `
-      <div class="item">
-        <div>${x.date} ${x.tank} ${x.load_unit}→${x.unload_unit}</div>
-        <div style="color:#94a3b8;">${x.plate||''} ${x.driver||''} 装${x.load_weight}t 卸${x.unload_weight}t</div>
+    else html = arr.map(x => {
+      const dateStr = (x.created_at || x.date || '').slice(0, 10);
+      const tank = x["板"] || '';
+      return `<div class="item">
+        <div>${dateStr} ${tank}方 ${x.from_place || ''}→${x.to_place || ''}</div>
+        <div style="color:#64748b;">${x.plate || ''} ${x["司机"] || ''} 装${x.load_tons ?? ''}t 卸${x.unload_tons ?? ''}t</div>
         <div class="actions"><button onclick="delRecord('work_records', ${x.id})">删除</button></div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
   } else if (currentDetailTab === 'fuel') {
     const arr = filterByPeriod(detailFuels);
     if (!arr.length) html = '<div class="empty">暂无加油记录</div>';
-    else html = arr.map(x => `
-      <div class="item">
-        <div>${x.date} ${x.liters}L</div>
-        <div style="color:#94a3b8;">${x.remark||''}</div>
+    else html = arr.map(x => `<div class="item">
+        <div>${x.date || ''} ${x.liters}L</div>
+        <div style="color:#64748b;">${x.remark || ''}</div>
         <div class="actions"><button onclick="delRecord('fuel_records', ${x.id})">删除</button></div>
       </div>`).join('');
   } else {
     const arr = filterByPeriod(detailOts);
     if (!arr.length) html = '<div class="empty">暂无加班/请假记录</div>';
-    else html = arr.map(x => `
-      <div class="item">
-        <div>${x.date||''} 加班费 ${x.overtime_pay} 请假扣 ${x.leave_deduct}</div>
+    else html = arr.map(x => `<div class="item">
+        <div>${x.date || ''} 加班费 ${x.overtime_pay} 请假扣 ${x.leave_deduct}</div>
         <div class="actions"><button onclick="delRecord('overtime_records', ${x.id})">删除</button></div>
       </div>`).join('');
   }
@@ -605,9 +481,7 @@ async function delRecord(table, id) {
     await supabaseDelete(table, `id=eq.${id}`);
     toast('已删除');
     loadDetail();
-  } catch (err) {
-    toast('删除失败');
-  }
+  } catch (err) { toast('删除失败'); }
 }
 
 let summaryWorks = [], summaryFuels = [], summaryOts = [];
@@ -622,7 +496,7 @@ async function loadSummary() {
     ]);
     summaryWorks = w || []; summaryFuels = f || []; summaryOts = o || [];
     const periods = new Set();
-    summaryWorks.forEach(x => periods.add(getPeriod(x.date)));
+    summaryWorks.forEach(x => periods.add(getPeriod(x.created_at || x.date)));
     summaryFuels.forEach(x => periods.add(getPeriod(x.date)));
     summaryOts.forEach(x => periods.add(getPeriod(x.date)));
     periods.add(getPeriod(todayStr()));
@@ -632,9 +506,7 @@ async function loadSummary() {
     sel.innerHTML = sorted.map(p => `<option value="${p}">${p}</option>`).join('');
     sel.value = (prev && [...sel.options].some(o => o.value === prev)) ? prev : (sorted[0] || '');
     renderSummary();
-  } catch (err) {
-    toast('加载失败：' + (err.message || '网络错误'));
-  }
+  } catch (err) { toast('加载失败：' + (err.message || '网络错误')); }
 }
 
 function setWeightMode(mode) {
@@ -646,22 +518,27 @@ function setWeightMode(mode) {
 
 function renderSummary() {
   const p = document.getElementById('summaryPeriodSelect').value;
-  const works = summaryWorks.filter(x => getPeriod(x.date) === p);
+  const works = summaryWorks.filter(x => getPeriod(x.created_at || x.date) === p);
   const fuels = summaryFuels.filter(x => getPeriod(x.date) === p);
   const ots = summaryOts.filter(x => !x.date || getPeriod(x.date) === p);
 
   const rc = {};
-  works.forEach(w => { const k = `${w.tank}|${w.load_unit}|${w.unload_unit}`; rc[k] = (rc[k]||0)+1; });
+  works.forEach(w => {
+    const tank = w["板"] || '';
+    const k = `${tank}|${w.from_place}|${w.to_place}`;
+    rc[k] = (rc[k]||0)+1;
+  });
   let tonWage = 0, roadSub = 0, stdFuel = 0;
   works.forEach(w => {
-    const cnt = rc[`${w.tank}|${w.load_unit}|${w.unload_unit}`];
+    const tank = w["板"] || '';
+    const cnt = rc[`${tank}|${w.from_place}|${w.to_place}`];
     const idx = cnt >= 34 ? 0 : 1;
-    const r = (RATE[w.tank]||{})[w.unload_unit];
+    const r = (RATE[tank]||{})[w.to_place];
     const rate = r ? r[idx] : 0;
-    const wt = currentWeightMode === 'unload' ? (w.unload_weight||0) : (w.load_weight||0);
+    const wt = currentWeightMode === 'unload' ? (w.unload_tons||0) : (w.load_tons||0);
     tonWage += rate * Number(wt || 0);
-    if (w.load_unit === '逸盛') roadSub += ROAD_SUB[w.unload_unit] || 0;
-    stdFuel += ((FUEL_STD[w.tank]||{})[w.load_unit]||{})[w.unload_unit] || 0;
+    if (w.from_place === '逸盛') roadSub += ROAD_SUB[w.to_place] || 0;
+    stdFuel += ((FUEL_STD[tank]||{})[w.from_place]||{})[w.to_place] || 0;
   });
 
   const trips = works.length;
@@ -709,9 +586,7 @@ async function changePassword() {
     await supabaseRpc('change_password', { p_phone: currentUser.phone, p_new_password: pwd });
     toast('密码已修改');
     document.getElementById('newPassword').value = '';
-  } catch (err) {
-    toast('修改失败：' + (err.message || '网络错误'));
-  }
+  } catch (err) { toast('修改失败：' + (err.message || '网络错误')); }
 }
 
 async function clearAllData() {
@@ -726,12 +601,9 @@ async function clearAllData() {
       supabaseDelete('overtime_records', filter)
     ]);
     toast('已清空');
-  } catch (err) {
-    toast('清空失败：' + (err.message || '网络错误'));
-  }
+  } catch (err) { toast('清空失败：' + (err.message || '网络错误')); }
 }
 
-// 页面加载自动登录
 window.onload = function() {
   if (currentUser && currentUser.phone) {
     document.getElementById('loginBox').classList.add('hidden');
