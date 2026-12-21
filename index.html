@@ -134,7 +134,7 @@
     每提交一次算1趟；一天两趟就提交两次，明细分开显示。<br>
     补贴仅“逸盛”发车按趟：高新+20、双兔+20、聚合物+10；新材料无补贴。<br>
     油耗基准：39方每趟比45方多3升（即45方=39方−3升）。<br>
-    车牌、驾驶员、罐体首次选定后自动记住（框会变绿），修改时会弹窗确认；装货单位和卸货单位首次选择后自动记住，后续直接改，不弹窗。<br>
+    车牌、驾驶员、罐体、装货、卸货首次选定后自动记住（换设备也会带出）；修改车牌/驾驶员/罐体时会弹窗确认。<br>
     固定补贴：租房200、通讯50；五险一金个人扣款：养老560、医疗140、失业35、公积金310。加班费按24号月结周期录入，正常343元/天。<br>
     超趟奖：按当月总趟数，37趟+300、41趟+600、44趟+800。<br>
     使用过程如有问题请联系：752437159@qq.com或添加BD6LCT。
@@ -623,7 +623,7 @@ async function addRecord(){
   if(driver){ lastDriver = driver; if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), driver); }
   lastTank = tank; if(currentPhone) localStorage.setItem(userKey('hengyi_last_tank'), tank);
   saveFrom(from); saveTo(to);
-  saveCloudPrefs();
+  await saveCloudPrefs();
   updateRememberedStyles();
 
   document.getElementById('loadTons').value = '';
