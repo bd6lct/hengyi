@@ -21,6 +21,7 @@
   .row-3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .row > div{min-width:0}
   button{padding:10px 16px;border:0;border-radius:6px;background:#1677ff;color:#fff;font-size:15px;cursor:pointer;margin-right:8px;margin-top:10px}
+  button:disabled{opacity:.55;cursor:not-allowed}
   button.gray{background:#666}
   button.red{background:#d9363e}
   button.green{background:#389e0d}
@@ -139,7 +140,7 @@
     每提交一次算1趟；一天两趟就提交两次，明细分开显示。<br>
     补贴仅“逸盛”发车按趟：高新+20、双兔+20、聚合物+10；新材料无补贴。<br>
     油耗基准：39方每趟比45方多3升（即45方=39方−3升）。<br>
-    固定补贴：租房200、通讯50；五险一金个人扣款：养老560、医疗140、失业35、公积金310。加班费按24号月结周期录入，正常343元/天。<br>
+    固定补贴：租房200、通讯50；五险一金个人扣款：养老560、医疗140、失业35、公积金310。<br>
     使用过程如有问题请联系：752437159@qq.com或添加BD6LCT。
   </p>
 </div>
@@ -268,8 +269,9 @@
   <button id="otSaveBtn" class="green hidden" onclick="saveOvertimeEdit()">保存修改</button>
   <button id="otCancelBtn" class="gray hidden" onclick="cancelOvertimeEdit()">取消修改</button>
   <p class="hint">
+    加班费按24号月结周期手动录入，正常343元/天。
     超趟奖参考等级：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元。<br>
-    但实际是否发超趟奖（如对班请假低于28躺没有超趟奖）以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
+    但实际是否发超趟奖（如对班请假低于28趟没有超趟奖）以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
   </p>
 </div>
 
@@ -310,6 +312,10 @@ var isAdmin = localStorage.getItem(IS_ADMIN_KEY) === '1';
 var editingWorkId = null;
 var editingFuelId = null;
 var editingOtId = null;
+
+var submittingWork = false;
+var submittingFuel = false;
+var submittingOt = false;
 
 function userKey(base){ return base + '_' + (currentPhone || 'guest'); }
 
@@ -637,30 +643,39 @@ function editRecord(id){
 
 async function saveWorkEdit(){
   if(editingWorkId === null){ return; }
-  var date = document.getElementById('date').value;
-  var tank = document.getElementById('tank').value;
-  var from = document.getElementById('from').value;
-  var to = document.getElementById('to').value;
-  var plate = document.getElementById('plate').value.trim();
-  var driver = document.getElementById('driver').value.trim();
-  var loadTons = parseFloat(document.getElementById('loadTons').value) || 0;
-  var unloadTons = parseFloat(document.getElementById('unloadTons').value) || 0;
+  if(submittingWork) return;
+  submittingWork = true;
+  var btn = document.getElementById('workSaveBtn');
+  var oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = '保存中...';
+  try{
+    var date = document.getElementById('date').value;
+    var tank = document.getElementById('tank').value;
+    var from = document.getElementById('from').value;
+    var to = document.getElementById('to').value;
+    var plate = document.getElementById('plate').value.trim();
+    var driver = document.getElementById('driver').value.trim();
+    var loadTons = parseFloat(document.getElementById('loadTons').value) || 0;
+    var unloadTons = parseFloat(document.getElementById('unloadTons').value) || 0;
+    if(!date){ alert('请选择日期'); return; }
+    if(loadTons <= 0 && unloadTons <= 0){ alert('装货或卸货重量至少填一个'); return; }
 
-  if(!date){ alert('请选择日期'); return; }
-  if(loadTons <= 0 && unloadTons <= 0){ alert('装货或卸货重量至少填一个'); return; }
-
-  var res = await dbClient.from('work_records').update({
-    date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
-    load_tons: loadTons, unload_tons: unloadTons
-  }).eq('id', editingWorkId);
-  if(res.error){ alert('修改失败：' + res.error.message); return; }
-
-  alert('修改成功');
-  cancelWorkEdit();
-  await loadAll();
+    var res = await dbClient.from('work_records').update({
+      date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
+      load_tons: loadTons, unload_tons: unloadTons
+    }).eq('id', editingWorkId);
+    if(res.error){ alert('修改失败：' + res.error.message); return; }
+    alert('修改成功');
+    cancelWorkEdit();
+    await loadAll();
+  } finally {
+    submittingWork = false;
+    btn.disabled = false; btn.textContent = oldText;
+  }
 }
 
 async function addRecord(){
+  if(submittingWork) return;
   var date = document.getElementById('date').value;
   var tank = document.getElementById('tank').value;
   var from = document.getElementById('from').value;
@@ -686,23 +701,33 @@ async function addRecord(){
     if(!ok3){ document.getElementById('tank').value = lastTank; return; }
   }
 
-  var res = await dbClient.from('work_records').insert({
-    date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
-    load_tons: loadTons, unload_tons: unloadTons, owner_phone: currentPhone
-  });
-  if(res.error){ alert('保存失败：' + res.error.message); return; }
+  submittingWork = true;
+  var btn = document.getElementById('workSubmitBtn');
+  var oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = '提交中...';
 
-  if(plate){ lastPlate = plate; if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), plate); }
-  if(driver){ lastDriver = driver; if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), driver); }
-  lastTank = tank; if(currentPhone) localStorage.setItem(userKey('hengyi_last_tank'), tank);
-  saveFrom(from); saveTo(to);
-  await saveCloudPrefs();
-  updateRememberedStyles();
+  try{
+    var res = await dbClient.from('work_records').insert({
+      date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
+      load_tons: loadTons, unload_tons: unloadTons, owner_phone: currentPhone
+    });
+    if(res.error){ alert('保存失败：' + res.error.message); return; }
 
-  document.getElementById('loadTons').value = '';
-  document.getElementById('unloadTons').value = '';
-  await loadAll();
-  alert('工作记录已上传保存（1趟）\n罐体：' + tank + '方\n车牌：' + (plate || '-') + '\n驾驶员：' + (driver || '-') + '\n装货重量：' + (loadTons || '-') + ' 吨\n卸货重量：' + (unloadTons || '-') + ' 吨');
+    if(plate){ lastPlate = plate; if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), plate); }
+    if(driver){ lastDriver = driver; if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), driver); }
+    lastTank = tank; if(currentPhone) localStorage.setItem(userKey('hengyi_last_tank'), tank);
+    saveFrom(from); saveTo(to);
+    await saveCloudPrefs();
+    updateRememberedStyles();
+
+    document.getElementById('loadTons').value = '';
+    document.getElementById('unloadTons').value = '';
+    await loadAll();
+    alert('工作记录已上传保存（1趟）\n罐体：' + tank + '方\n车牌：' + (plate || '-') + '\n驾驶员：' + (driver || '-') + '\n装货重量：' + (loadTons || '-') + ' 吨\n卸货重量：' + (unloadTons || '-') + ' 吨');
+  } finally {
+    submittingWork = false;
+    btn.disabled = false; btn.textContent = oldText;
+  }
 }
 
 async function delRecord(id){
@@ -739,35 +764,56 @@ function cancelFuelEdit(){
 
 async function saveFuelEdit(){
   if(editingFuelId === null){ return; }
-  var date = document.getElementById('fuelDate').value;
-  var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
-  var note = document.getElementById('fuelNote').value.trim();
-  if(!date || liters <= 0){ alert('请填写加油日期和升数'); return; }
+  if(submittingFuel) return;
+  submittingFuel = true;
+  var btn = document.getElementById('fuelSaveBtn');
+  var oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = '保存中...';
+  try{
+    var date = document.getElementById('fuelDate').value;
+    var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
+    var note = document.getElementById('fuelNote').value.trim();
+    if(!date || liters <= 0){ alert('请填写加油日期和升数'); return; }
 
-  var res = await dbClient.from('fuel_records').update({
-    date: date, liters: liters, note: note
-  }).eq('id', editingFuelId);
-  if(res.error){ alert('修改失败：' + res.error.message); return; }
-  alert('修改成功');
-  cancelFuelEdit();
-  await loadAll();
+    var res = await dbClient.from('fuel_records').update({
+      date: date, liters: liters, note: note
+    }).eq('id', editingFuelId);
+    if(res.error){ alert('修改失败：' + res.error.message); return; }
+    alert('修改成功');
+    cancelFuelEdit();
+    await loadAll();
+  } finally {
+    submittingFuel = false;
+    btn.disabled = false; btn.textContent = oldText;
+  }
 }
 
 async function addFuel(){
+  if(submittingFuel) return;
   var date = document.getElementById('fuelDate').value;
   var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
   var note = document.getElementById('fuelNote').value.trim();
   if(!date || liters <= 0){ alert('请填写加油日期和升数'); return; }
 
-  var res = await dbClient.from('fuel_records').insert({
-    date: date, liters: liters, note: note, owner_phone: currentPhone
-  });
-  if(res.error){ alert('保存失败：' + res.error.message); return; }
+  submittingFuel = true;
+  var btn = document.getElementById('fuelSubmitBtn');
+  var oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = '提交中...';
 
-  document.getElementById('fuelLiters').value = '';
-  document.getElementById('fuelNote').value = '';
-  await loadAll();
-  alert('加油记录已上传保存\n加油升数：' + liters + ' L');
+  try{
+    var res = await dbClient.from('fuel_records').insert({
+      date: date, liters: liters, note: note, owner_phone: currentPhone
+    });
+    if(res.error){ alert('保存失败：' + res.error.message); return; }
+
+    document.getElementById('fuelLiters').value = '';
+    document.getElementById('fuelNote').value = '';
+    await loadAll();
+    alert('加油记录已上传保存\n加油升数：' + liters + ' L');
+  } finally {
+    submittingFuel = false;
+    btn.disabled = false; btn.textContent = oldText;
+  }
 }
 
 async function delFuel(id){
@@ -804,37 +850,58 @@ function cancelOvertimeEdit(){
 
 async function saveOvertimeEdit(){
   if(editingOtId === null){ return; }
-  var date = document.getElementById('overtimeDate').value;
-  var amount = parseFloat(document.getElementById('overtimeAmount').value) || 0;
-  var bonus = parseFloat(document.getElementById('overtimeBonus').value) || 0;
-  if(!date){ alert('请选择加班日期'); return; }
-  if(amount <= 0 && bonus <= 0){ alert('请填写加班费或超趟奖金额'); return; }
+  if(submittingOt) return;
+  submittingOt = true;
+  var btn = document.getElementById('otSaveBtn');
+  var oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = '保存中...';
+  try{
+    var date = document.getElementById('overtimeDate').value;
+    var amount = parseFloat(document.getElementById('overtimeAmount').value) || 0;
+    var bonus = parseFloat(document.getElementById('overtimeBonus').value) || 0;
+    if(!date){ alert('请选择加班日期'); return; }
+    if(amount <= 0 && bonus <= 0){ alert('请填写加班费或超趟奖金额'); return; }
 
-  var res = await dbClient.from('overtime_records').update({
-    date: date, amount: amount, bonus: bonus
-  }).eq('id', editingOtId);
-  if(res.error){ alert('修改失败：' + res.error.message); return; }
-  alert('修改成功');
-  cancelOvertimeEdit();
-  await loadAll();
+    var res = await dbClient.from('overtime_records').update({
+      date: date, amount: amount, bonus: bonus
+    }).eq('id', editingOtId);
+    if(res.error){ alert('修改失败：' + res.error.message); return; }
+    alert('修改成功');
+    cancelOvertimeEdit();
+    await loadAll();
+  } finally {
+    submittingOt = false;
+    btn.disabled = false; btn.textContent = oldText;
+  }
 }
 
 async function addOvertime(){
+  if(submittingOt) return;
   var date = document.getElementById('overtimeDate').value;
   var amount = parseFloat(document.getElementById('overtimeAmount').value) || 0;
   var bonus = parseFloat(document.getElementById('overtimeBonus').value) || 0;
   if(!date){ alert('请选择加班日期'); return; }
   if(amount <= 0 && bonus <= 0){ alert('请填写加班费或超趟奖金额'); return; }
 
-  var res = await dbClient.from('overtime_records').insert({
-    date: date, amount: amount, bonus: bonus, owner_phone: currentPhone
-  });
-  if(res.error){ alert('保存失败：' + res.error.message); return; }
+  submittingOt = true;
+  var btn = document.getElementById('otSubmitBtn');
+  var oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = '提交中...';
 
-  document.getElementById('overtimeAmount').value = '';
-  document.getElementById('overtimeBonus').value = '';
-  await loadAll();
-  alert('已上传保存\n加班费：' + amount + ' 元\n超趟奖：' + bonus + ' 元');
+  try{
+    var res = await dbClient.from('overtime_records').insert({
+      date: date, amount: amount, bonus: bonus, owner_phone: currentPhone
+    });
+    if(res.error){ alert('保存失败：' + res.error.message); return; }
+
+    document.getElementById('overtimeAmount').value = '';
+    document.getElementById('overtimeBonus').value = '';
+    await loadAll();
+    alert('已上传保存\n加班费：' + amount + ' 元\n超趟奖：' + bonus + ' 元');
+  } finally {
+    submittingOt = false;
+    btn.disabled = false; btn.textContent = oldText;
+  }
 }
 
 async function delOvertime(id){
