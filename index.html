@@ -550,31 +550,54 @@ async function doRegister(){
   document.getElementById('loginPassword').value = '';
 }
 
-// ============【修复后的修改密码函数】============
 async function showChangePass(){
-  var oldPass = prompt('请输入旧密码：');
+  const oldPass = prompt('请输入旧密码：');
   if(oldPass === null) return;
-  var newPass = prompt('请输入新密码：');
+  const newPass = prompt('请输入新密码：');
   if(newPass === null) return;
-  if(!oldPass || !newPass){ alert('旧密码和新密码都要填'); return; }
-
-  // 使用命名参数，和数据库函数保持一致 p_new, p_old, p_phone
-  const { data, error } = await dbClient.rpc('change_password', {
-    p_new: newPass,
-    p_old: oldPass,
-    p_phone: currentPhone
-  });
-
-  if(error){
-    alert('修改失败：' + error.message);
+  if(!oldPass || !newPass){
+    alert('旧密码、新密码不能为空');
     return;
   }
-  currentPass = newPass;
-  // 如果本地勾选记住密码，同步更新本地存储
-  if(localStorage.getItem(REMEMBER_KEY) !== '0'){
-    localStorage.setItem(PASS_KEY, encodePwd(newPass));
+  try{
+    const {data:userRow, error:selErr} = await dbClient
+      .from('app_users')
+      .select('phone,password_hash')
+      .eq('phone', currentPhone)
+      .single();
+    if(selErr){
+      alert('查询用户失败：' + selErr.message);
+      return;
+    }
+    const {data:checkRes, error:checkErr} = await dbClient.rpc("check_pwd",{
+      input_pwd: oldPass,
+      hash_val: userRow.password_hash
+    });
+    if(checkErr){
+      alert('校验密码异常：' + checkErr.message);
+      return;
+    }
+    if(!checkRes){
+      alert("原密码不正确！");
+      return;
+    }
+    const {error:upErr} = await dbClient.rpc("set_new_pwd",{
+      new_pwd: newPass,
+      user_phone: currentPhone
+    });
+    if(upErr){
+      alert("更新密码失败："+upErr.message);
+      return;
+    }
+    currentPass = newPass;
+    if(localStorage.getItem(REMEMBER_KEY) !== '0'){
+      localStorage.setItem(PASS_KEY, encodePwd(newPass));
+    }
+    alert("✅密码修改成功！");
+  }catch(e){
+    console.error(e);
+    alert("异常："+String(e));
   }
-  alert('密码修改成功！');
 }
 
 async function doLogout(){
@@ -1068,8 +1091,4 @@ function render(){
     map[key].loadTons += Number(r.loadTons);
     map[key].unloadTons += Number(r.unloadTons);
   });
-  var sumBody = document.querySelector('#sumTable tbody');
-  sumBody.innerHTML = '';
-  var periodTonWage = {};
-  var periodTrips = {};
-  var grand
+  var sumBody = document.querySelector('#sumTable tbody
