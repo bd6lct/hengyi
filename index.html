@@ -541,26 +541,32 @@ async function doRegister(){
   document.getElementById('loginPhone').value = phone;
   document.getElementById('loginPassword').value = '';
 }
-async function showChangePass(){
-  var oldPass = prompt('请输入旧密码：');
+  async function showChangePass(){
+  var oldPass = await promptModal('请输入旧密码：', 'password');
   if(oldPass === null) return;
-  var newPass = prompt('请输入新密码：');
+  var newPass = await promptModal('请输入新密码：', 'password');
   if(newPass === null) return;
-  if(!oldPass || !newPass){ alert('旧密码和新密码都要填'); return; }
-  const { data, error } = await dbClient.rpc('change_password', {
-    p_new: newPass,
+  if(!oldPass || !newPass){ showToast('旧密码和新密码都要填'); return; }
+
+  var res = await dbClient.rpc('change_password', {
+    p_phone: currentPhone,
     p_old: oldPass,
-    p_phone: currentPhone
+    p_new: newPass
   });
-  if(error){
-    alert('修改失败：' + error.message);
+  if(res.error){ alertModal('修改失败：' + res.error.message); return; }
+  var data = res.data;
+  var row = Array.isArray(data) ? data[0] : data;
+  if(!row || row.success !== true){
+    alertModal((row && row.msg) || '修改失败');
     return;
   }
+
   currentPass = newPass;
   if(localStorage.getItem(REMEMBER_KEY) !== '0'){
     localStorage.setItem(PASS_KEY, encodePwd(newPass));
   }
-  alert('密码修改成功！');
+  showToast('密码修改成功');
+}
 }
 async function doLogout(){
   localStorage.removeItem(AUTH_KEY);
