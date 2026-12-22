@@ -154,10 +154,10 @@
         <div><label>卸货单位</label>
           <select id="to" onchange="saveTo(this.value)">
             <option value="高新">高新</option>
-            <option value="聚合物">聚合物</option>
-            <option value="双兔">双兔</option>
-            <option value="逸通">逸通</option>
             <option value="恒鸣">恒鸣</option>
+            <option value="逸通">逸通</option>
+            <option value="双兔">双兔</option>
+            <option value="聚合物">聚合物</option>
           </select>
         </div>
       </div>
@@ -165,13 +165,13 @@
         <div><label>装货重量(吨)</label><input type="number" id="loadTons" step="0.01" placeholder="如 30.50"></div>
         <div><label>卸货重量(吨)</label><input type="number" id="unloadTons" step="0.01" placeholder="如 30.20"></div>
       </div>
-      <button id="workSubmitBtn" onclick="addRecord()">添加工作记录（默认1趟）</button>
+      <button id="workSubmitBtn" onclick="addRecord()">添加工作记录</button>
       <button class="hidden green" id="workSaveBtn" onclick="saveWorkEdit()">保存修改</button>
       <button class="gray hidden" id="workCancelBtn" onclick="cancelWorkEdit()">取消修改</button>
       <button class="red" onclick="clearAll()">清空全部（需三次确认）</button>
       <p class="hint">
         每提交一次算1趟；一天2趟就提交两次，明细分开显示。<br>
-       使用过程如有问题请联系：752437159@qq.com 或添加BD6LCT。
+       使用过程如有问题请联系：752437159@qq.com 或添加微信BD6LCT。
       </p>
     </div>
   </div>
@@ -235,7 +235,7 @@
       <p class="hint">
         加班费按24号月结周期手动录入，正常343元/天。
         超趟奖参考等级：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元。<br>
-        但实际是否发超趟奖（如对班请假低于28趟没有超趟奖）以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
+        但实际是否发放超趟奖（如对班请假低于28趟没有超趟奖）以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
       </p>
     </div>
     <div class="box">
@@ -261,7 +261,7 @@
         <thead><tr><th>月结周期</th><th>罐体</th><th>线路</th><th>总趟数</th><th>计价吨数</th><th>单价</th><th>吨工资</th><th>路面补贴</th><th>合计</th></tr></thead>
         <tbody></tbody>
       </table>
-      <h3>油耗汇总</h3>
+      <h3>趟数、油耗汇总</h3>
       <table id="fuelSumTable">
         <thead><tr><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>差值(标准-实际)</th></tr></thead>
         <tbody></tbody>
