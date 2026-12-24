@@ -139,7 +139,7 @@
     </div>
     <button onclick="doLogin()" id="loginSubmitBtn">登录</button>
     <button class="gray" onclick="showForgotPassword()">忘记密码？</button>
-    <p class="hint">账号为纯数字账号（如手机号）；勾选后账号密码保存在本机浏览器，下次打开自动登录；点“退出登录”会清除本机记录。</p>
+    <p class="hint">账号为纯数字账号（如手机号）；勾选后账号密码保存在本机浏览器，下次打开自动登录；点“退出登录”会清除本机记录，避免繁琐，建议登陆后把网页添加到快捷桌面。</p>
   </div>
   <div id="panelRegister" class="login-panel">
     <label>账号</label>
@@ -224,9 +224,9 @@
       <button id="workSubmitBtn" onclick="addRecord()">添加工作记录</button>
       <button class="hidden green" id="workSaveBtn" onclick="saveWorkEdit()">保存修改</button>
       <button class="gray hidden" id="workCancelBtn" onclick="cancelWorkEdit()">取消修改</button>
-      <button class="red" onclick="clearAll()">清空全部（需三次确认）</button>
+      <button class="red" onclick="clearAll()">清空全部数据（慎重考虑）</button>
       <p class="hint">
-        每提交一次算1趟；一天2趟就提交两次，明细分开显示（先提交的在上面）。<br>
+        每提交一次算1趟；一天2趟就提交两次，明细分开显示（按先后顺序排列）。<br>
         吨工资和34趟门槛按个人账号计算；换车不影响个人趟数累计。<br>
         使用过程如有问题请联系：752437159@qq.com 或添加微信BD6LCT。
       </p>
@@ -311,9 +311,9 @@
       <button id="otSaveBtn" class="green hidden" onclick="saveOvertimeEdit()">保存修改</button>
       <button id="otCancelBtn" class="gray hidden" onclick="cancelOvertimeEdit()">取消修改</button>
       <p class="hint">
-        加班费按24号月结周期手动录入，正常343元/天。
+        加班费按24号月结周期手动录入，以往343元/天。
         超趟奖参考等级：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元。<br>
-        但实际是否发放超趟奖以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
+        但实际是否发放超趟奖（对班28趟）以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
       </p>
     </div>
     <div class="box">
@@ -332,7 +332,7 @@
 
       <div class="row row-2">
         <div><label>车牌号（必填）</label><input type="text" id="rulePlate" placeholder="如 浙A12345"></div>
-        <div><label>驾驶员（选填，留空=该车所有合油司机）</label><input type="text" id="ruleDriver" placeholder="如 吕卫东，可留空"></div>
+        <div><label>驾驶员（选填，留空=该车所有合油司机）</label><input type="text" id="ruleDriver" placeholder="可留空"></div>
       </div>
 
       <div class="row row-2">
@@ -343,7 +343,7 @@
       <div class="row row-2">
         <div><label>分组模式（换车时手动选择）</label>
           <select id="ruleMode">
-            <option value="coop">合油组（整车总账，按趟数比例分摊）</option>
+            <option value="coop">合油组（整车两人总账，按趟数比例分摊）</option>
             <option value="solo">个人组（个人自己承担）</option>
           </select>
         </div>
@@ -360,9 +360,10 @@
 
       <p class="hint">
         1. 两人合开一台车、共用油：添加该车“合油组”规则，覆盖合油日期段，驾驶员可留空。<br>
-        2. 某司机换到另一台车：旧车规则填结束日期；给新车加新规则，并手动选择“合油组”或“个人组”。<br>
-        3. 合油期间：该车该日期段所有趟数、标准油耗、实际加油合并算整车总账，再按各司机趟数比例分摊；个人盈亏合计跟着个人账号走。<br>
-        4. 未设置规则的车按“个人组”统计。
+        2. 某司机换到另一台车：原车规则填结束日期；给新车加新规则，并手动选择“合油组”或“个人组”。<br>
+        3. 合油期间：该车该日期段所有趟数、标准油耗、实际加油合并算整车两人总账，再按各司机趟数比例分摊；个人盈亏合计跟着个人账号走。<br>
+        4. 重要提醒：换车时一定要检查油箱满油状态。
+        5. 未设置规则的车按“个人组”统计。
       </p>
     </div>
 
@@ -403,7 +404,7 @@
         <thead><tr><th class="col-owner hidden">所属账号</th><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>当月（标准-实际）</th></tr></thead>
         <tbody></tbody>
       </table>
-      <div class="hint">注：合油车个人扣款以工资表中“油耗分摊盈亏”为准；此表为账号登记的总览。</div>
+      <div class="hint">注：合油车个人扣款以工资表中12月结周期的“油耗奖惩”为准；此表为账号登记的总览。</div>
 
       <h3>按人员加油统计</h3>
       <table id="personFuelTable">
@@ -951,7 +952,7 @@ function updateAdminBarUI(){
     selfBtn.className = 'green';
     allBtn.className = 'orange';
     sel.classList.add('hidden');
-    hint.textContent = '当前：仅本账号（' + currentPhone + '）';
+    hint.textContent = '';
   }else{
     selfBtn.className = 'gray';
     allBtn.className = 'orange';
@@ -1011,14 +1012,24 @@ function populateAdminUserSelect(){
   fuelData.forEach(function(x){ if(x.ownerPhone) owners[x.ownerPhone] = true; });
   overtimeData.forEach(function(x){ if(x.ownerPhone) owners[x.ownerPhone] = true; });
 
-  var list = Object.keys(owners).sort();
-  sel.innerHTML = '<option value="all">全部人员</option>';
-  list.forEach(function(p){
-    var opt = document.createElement('option');
-    opt.value = p;
-    opt.textContent = p + (p === currentPhone ? '（本账号）' : '');
-    sel.appendChild(opt);
-  });
+// 账号 → 驾驶员名字 映射
+var ownerNameMap = {};
+workData.forEach(function(x){
+  if(x.ownerPhone && x.driver) ownerNameMap[x.ownerPhone] = x.driver;
+});
+fuelData.forEach(function(x){
+  if(x.ownerPhone && x.person && !ownerNameMap[x.ownerPhone]) ownerNameMap[x.ownerPhone] = x.person;
+});
+
+var list = Object.keys(owners).sort();
+sel.innerHTML = '<option value="all">全部人员</option>';
+list.forEach(function(p){
+  var opt = document.createElement('option');
+  opt.value = p;
+  var nm = ownerNameMap[p] || '';
+  opt.textContent = (nm ? nm + '（' + p + '）' : p) + (p === currentPhone ? '（本账号）' : '');
+  sel.appendChild(opt);
+});
   if(adminUserFilter !== 'all' && !owners[adminUserFilter]){
     adminUserFilter = 'all';
   }
@@ -1105,7 +1116,7 @@ async function doLogin(){
 }
 
 function showForgotPassword(){
-  alertModal('本系统账号为纯数字账号（如手机号），未绑定短信/邮箱验证。忘记密码请联系管理员重置。\n\n管理员操作：登录后点“重置所选账号密码”。\n联系邮箱：752437159@qq.com\n微信：BD6LCT');
+  alertModal('本系统账号为纯数字账号（如手机号），未绑定短信/邮箱验证。忘记密码请联系管理员重置。\n联系邮箱：752437159@qq.com\n微信：BD6LCT');
 }
 
 async function doRegister(){
@@ -2606,11 +2617,15 @@ function render(){
     var oilDiff = periodDiffByOwner[key] || 0;
 
     // 油耗奖惩：只在12月结周期（11月25日～12月24日）结算全年累计盈亏
-    var isSettleMonth = (String(period).split('-')[1] === '12');
-    var oilPay = 0;
-    if(isSettleMonth){
-      oilPay = (yearDiffByOwner[owner] || 0) * oilUnitPrice;
-    }
+// 油耗奖惩：只在12月结周期结算，只扣超油，省油不给钱
+var isSettleMonth = (String(period).split('-')[1] === '12');
+var oilPay = 0;
+if(isSettleMonth){
+  var yearDiffForOwner = yearDiffByOwner[owner] || 0;
+  if(yearDiffForOwner < 0){
+    oilPay = yearDiffForOwner * oilUnitPrice;
+  }
+}
 
     var gross = tonAndSub + fixedSubsidy + ot + bonus;
     var net = gross - totalDeduction + oilPay;
@@ -2691,6 +2706,8 @@ if(oilPriceEl){
 loadUserPrefs();
 syncInputsFromPrefs();
 
+var ruleDriverEl = document.getElementById('ruleDriver');
+if(ruleDriverEl) ruleDriverEl.placeholder = '如 ' + (lastDriver || currentPhone || '') + '，可留空';
 loadSupabaseScript(function(ok){
   if(ok){
     dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
