@@ -235,20 +235,39 @@
     <div class="box">
       <h2>加油记录录入</h2>
       <div id="fuelEditTip" class="editing-tip hidden">正在修改加油记录，改完点“保存修改”</div>
-      <div class="row row-4">
+
+      <div class="row row-3">
         <div><label>加油日期</label><input type="date" id="fuelDate"></div>
         <div><label>加油升数(L)</label><input type="number" id="fuelLiters" step="0.01" placeholder="如 320.5"></div>
-        <div><label>车牌号（选填）</label><input type="text" id="fuelPlate" placeholder="如 浙A12345"></div>
-        <div><label>备注</label><input type="text" id="fuelNote" placeholder="如 中石化"></div>
+        <div><label>车牌号（默认带出）</label><input type="text" id="fuelPlate" placeholder="默认按工作记录车牌带出"></div>
       </div>
-      <button id="fuelSubmitBtn" class="orange" onclick="addFuel()">添加加油记录</button>
+
+      <div class="row row-3">
+        <div><label>加油人（本班）</label><input type="text" id="fuelPerson" placeholder="默认带出驾驶员"></div>
+        <div><label>对班姓名</label><input type="text" id="fuelOtherPerson" placeholder="用于对班加油录入"></div>
+        <div><label>备注（选填）</label><input type="text" id="fuelNote" placeholder="如 中石化 / 夜班"></div>
+      </div>
+
+      <button id="fuelSubmitBtn" class="orange" onclick="addFuel('self')">本班加油录入</button>
+      <button id="fuelOtherBtn" class="orange" onclick="addFuel('other')">对班加油录入</button>
       <button id="fuelSaveBtn" class="green hidden" onclick="saveFuelEdit()">保存修改</button>
       <button id="fuelCancelBtn" class="gray hidden" onclick="cancelFuelEdit()">取消修改</button>
     </div>
+
     <div class="box">
       <h2>加油明细</h2>
       <table id="fuelTable">
-        <thead><tr><th class="col-owner hidden">所属账号</th><th>加油日期</th><th>车牌号</th><th>升数(L)</th><th>备注</th><th>操作</th></tr></thead>
+        <thead>
+          <tr>
+            <th class="col-owner hidden">所属账号</th>
+            <th>加油日期</th>
+            <th>车牌号</th>
+            <th>加油人</th>
+            <th>升数(L)</th>
+            <th>备注</th>
+            <th>操作</th>
+          </tr>
+        </thead>
         <tbody></tbody>
       </table>
     </div>
@@ -322,6 +341,20 @@
         <thead><tr><th class="col-owner hidden">所属账号</th><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>当月（标准-实际）</th></tr></thead>
         <tbody></tbody>
       </table>
+      <h3>按人员加油统计</h3>
+      <table id="personFuelTable">
+        <thead>
+          <tr>
+            <th class="col-owner hidden">所属账号</th>
+            <th>月结周期</th>
+            <th>加油人</th>
+            <th>加油次数</th>
+            <th>实际加油合计(L)</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </div>
     <div class="box">
       <h2>按24号月结周期工资统计</h2>
@@ -388,6 +421,7 @@
         月结周期：上月25日～本月24日。<br>
         补贴仅“逸盛”发车按趟：高新+20、双兔+20、聚合物+10；新材料无补贴。<br>
         油耗基准：39方每趟比45方多3升（即45方=39方−3升）。<br>
+        加油车牌默认带出工作记录车牌；加油人默认带出驾驶员，可切换“对班加油录入”记录对班人员加油量。
       </p>
     </div>
   </div>
@@ -633,14 +667,32 @@ function loadUserPrefs(){
   lastTo = localStorage.getItem(userKey('hengyi_last_to')) || '高新';
 }
 
+function syncFuelDefaultsFromPrefs(){
+  var fuelPlateEl = document.getElementById('fuelPlate');
+  if(fuelPlateEl && editingFuelId === null){
+    fuelPlateEl.value = lastPlate || '';
+  }
+  var fuelPersonEl = document.getElementById('fuelPerson');
+  if(fuelPersonEl && editingFuelId === null){
+    fuelPersonEl.value = lastDriver || '';
+  }
+  var fuelOtherEl = document.getElementById('fuelOtherPerson');
+  if(fuelOtherEl && currentPhone){
+    fuelOtherEl.value = localStorage.getItem(userKey('hengyi_other_driver')) || '';
+  }
+}
+
 function syncInputsFromPrefs(){
-  if(editingWorkId !== null) return;
-  document.getElementById('plate').value = lastPlate || '';
-  document.getElementById('driver').value = lastDriver || '';
-  document.getElementById('tank').value = lastTank || '39';
-  document.getElementById('from').value = lastFrom || '逸盛';
-  document.getElementById('to').value = lastTo || '高新';
-  document.getElementById('date').value = todayStr();
+  if(editingWorkId === null){
+    document.getElementById('plate').value = lastPlate || '';
+    document.getElementById('driver').value = lastDriver || '';
+    document.getElementById('tank').value = lastTank || '39';
+    document.getElementById('from').value = lastFrom || '逸盛';
+    document.getElementById('to').value = lastTo || '高新';
+    document.getElementById('date').value = todayStr();
+  }
+
+  syncFuelDefaultsFromPrefs();
   updateRememberedStyles();
   updateTopGreeting();
 }
@@ -713,6 +765,15 @@ function updateRememberedStyles(){
   if(loadEl) loadEl.classList.add('remembered');
   if(unloadEl) unloadEl.classList.add('remembered');
   if(dateEl) dateEl.classList.add('remembered');
+
+  var fuelPlateEl = document.getElementById('fuelPlate');
+  if(fuelPlateEl){
+    if(lastPlate) fuelPlateEl.classList.add('remembered'); else fuelPlateEl.classList.remove('remembered');
+  }
+  var fuelPersonEl = document.getElementById('fuelPerson');
+  if(fuelPersonEl){
+    if(lastDriver) fuelPersonEl.classList.add('remembered'); else fuelPersonEl.classList.remove('remembered');
+  }
 }
 
 function confirmTankChange(sel){
@@ -733,12 +794,20 @@ function confirmPlateChange(inp){
   if(editingWorkId !== null) return;
   var newVal = inp.value.trim();
   if(newVal === lastPlate) return;
-  if(!lastPlate){ lastPlate = newVal; if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal); saveCloudPrefs(); updateRememberedStyles(); return; }
+  if(!lastPlate){
+    lastPlate = newVal;
+    if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
+    saveCloudPrefs();
+    syncFuelDefaultsFromPrefs();
+    updateRememberedStyles();
+    return;
+  }
   confirmModal('确认把默认车牌从 “' + lastPlate + '” 改成 “' + newVal + '” 吗？').then(function(ok){
     if(!ok){ inp.value = lastPlate; return; }
     lastPlate = newVal;
     if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
     saveCloudPrefs();
+    syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     showToast('默认车牌已改为：' + newVal);
   });
@@ -752,6 +821,7 @@ function confirmDriverChange(inp){
     lastDriver = newVal;
     if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
     saveCloudPrefs();
+    syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     updateTopGreeting();
     return;
@@ -761,6 +831,7 @@ function confirmDriverChange(inp){
     lastDriver = newVal;
     if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
     saveCloudPrefs();
+    syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     updateTopGreeting();
     showToast('默认驾驶员已改为：' + newVal);
@@ -1191,8 +1262,10 @@ async function loadAll(){
       };
     });
     fuelData = (f.data || []).map(function(x){
-      return { id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || '',
-               plate: x.plate || '', ownerPhone: x.owner_phone || '' };
+      return {
+        id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || '',
+        plate: x.plate || '', person: x.fuel_person || '', ownerPhone: x.owner_phone || ''
+      };
     });
     overtimeData = (o.data || []).map(function(x){
       return { id: x.id, date: x.date, amount: Number(x.amount || 0), bonus: Number(x.bonus || 0), ownerPhone: x.owner_phone || '' };
@@ -1330,6 +1403,7 @@ async function addRecord(){
     lastTank = tank; if(currentPhone) localStorage.setItem(userKey('hengyi_last_tank'), tank);
     saveFrom(from); saveTo(to);
     await saveCloudPrefs();
+    syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     updateTopGreeting();
 
@@ -1363,11 +1437,13 @@ function editFuel(id){
   editingFuelId = id;
   document.getElementById('fuelEditTip').classList.remove('hidden');
   document.getElementById('fuelSubmitBtn').classList.add('hidden');
+  document.getElementById('fuelOtherBtn').classList.add('hidden');
   document.getElementById('fuelSaveBtn').classList.remove('hidden');
   document.getElementById('fuelCancelBtn').classList.remove('hidden');
   document.getElementById('fuelDate').value = f.date || '';
   document.getElementById('fuelLiters').value = f.liters || '';
   document.getElementById('fuelPlate').value = f.plate || '';
+  document.getElementById('fuelPerson').value = f.person || '';
   document.getElementById('fuelNote').value = f.note || '';
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -1376,12 +1452,14 @@ function cancelFuelEdit(){
   editingFuelId = null;
   document.getElementById('fuelEditTip').classList.add('hidden');
   document.getElementById('fuelSubmitBtn').classList.remove('hidden');
+  document.getElementById('fuelOtherBtn').classList.remove('hidden');
   document.getElementById('fuelSaveBtn').classList.add('hidden');
   document.getElementById('fuelCancelBtn').classList.add('hidden');
   document.getElementById('fuelDate').value = todayStr();
   document.getElementById('fuelLiters').value = '';
-  document.getElementById('fuelPlate').value = lastPlate || '';
   document.getElementById('fuelNote').value = '';
+  syncFuelDefaultsFromPrefs();
+  updateRememberedStyles();
 }
 
 async function saveFuelEdit(){
@@ -1392,9 +1470,12 @@ async function saveFuelEdit(){
   var date = document.getElementById('fuelDate').value;
   var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
   var plate = document.getElementById('fuelPlate').value.trim();
+  var person = (document.getElementById('fuelPerson').value || '').trim();
   var note = document.getElementById('fuelNote').value.trim();
   if(!date || liters <= 0){ showToast('请填写加油日期和升数'); return; }
   if(liters < 0){ showToast('加油升数不能为负数！'); return; }
+  if(!person) person = lastDriver || '';
+  if(!person){ showToast('请填写加油人'); return; }
 
   submittingFuel = true;
   var btn = document.getElementById('fuelSaveBtn');
@@ -1403,7 +1484,11 @@ async function saveFuelEdit(){
   try{
     var viewAll = isAdmin && adminViewMode === 'all';
     var q = dbClient.from('fuel_records').update({
-      date: date, liters: liters, note: note, plate: plate
+      date: date,
+      liters: liters,
+      note: note,
+      plate: plate,
+      fuel_person: person
     }).eq('id', editingFuelId);
     if(!viewAll) q = q.eq('owner_phone', currentPhone);
     var res = await q;
@@ -1417,24 +1502,45 @@ async function saveFuelEdit(){
   }
 }
 
-async function addFuel(){
+async function addFuel(shiftType){
   if(submittingFuel) return;
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var date = document.getElementById('fuelDate').value;
   var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
   var plate = document.getElementById('fuelPlate').value.trim();
   var note = document.getElementById('fuelNote').value.trim();
+  var person = (document.getElementById('fuelPerson').value || '').trim();
+  var otherPerson = (document.getElementById('fuelOtherPerson').value || '').trim();
+
   if(!date || liters <= 0){ showToast('请填写加油日期和升数'); return; }
   if(liters < 0){ showToast('加油升数不能为负数！'); return; }
 
+  if(shiftType === 'other'){
+    person = otherPerson;
+    if(!person){ showToast('请填写对班姓名'); return; }
+    if(currentPhone) localStorage.setItem(userKey('hengyi_other_driver'), person);
+  }else{
+    if(!person) person = lastDriver || '';
+    if(!person){ showToast('请填写加油人'); return; }
+    document.getElementById('fuelPerson').value = person;
+  }
+
   submittingFuel = true;
   var btn = document.getElementById('fuelSubmitBtn');
+  var btnOther = document.getElementById('fuelOtherBtn');
   var oldText = btn.textContent;
-  btn.disabled = true; btn.textContent = '提交中...';
+  btn.disabled = true;
+  if(btnOther) btnOther.disabled = true;
+  btn.textContent = '提交中...';
 
   try{
     var res = await dbClient.from('fuel_records').insert({
-      date: date, liters: liters, note: note, plate: plate, owner_phone: currentPhone
+      date: date,
+      liters: liters,
+      note: note,
+      plate: plate,
+      fuel_person: person,
+      owner_phone: currentPhone
     });
     if(res.error){ alertModal('保存失败：' + res.error.message); return; }
 
@@ -1444,7 +1550,9 @@ async function addFuel(){
     showToast('已上传成功');
   } finally {
     submittingFuel = false;
-    btn.disabled = false; btn.textContent = oldText;
+    btn.disabled = false;
+    if(btnOther) btnOther.disabled = false;
+    btn.textContent = oldText;
   }
 }
 
@@ -1678,12 +1786,13 @@ function render(){
   var prevFilter = periodEl ? periodEl.value : 'current';
 
   if(periodEl){
-    periodEl.innerHTML = '<option value="current">当前月结周期</option><option value="all">全部</option>';
+    periodEl.innerHTML = '<option value="current">当前月结周期（' + currentPeriod + '月结）</option><option value="all">全部</option>';
     var allPeriods = {};
     allWork.forEach(function(r){ allPeriods[settlePeriod(r.date)] = true; });
     allFuel.forEach(function(f){ allPeriods[settlePeriod(f.date)] = true; });
     allOvertime.forEach(function(o){ allPeriods[settlePeriod(o.date)] = true; });
-    Object.keys(allPeriods).sort().forEach(function(p){
+    Object.keys(allPeriods).sort(function(a,b){ return b.localeCompare(a); }).forEach(function(p){
+      if(p === currentPeriod) return;
       var opt = document.createElement('option');
       opt.value = p;
       opt.textContent = p + '月结';
@@ -1710,6 +1819,7 @@ function render(){
     tr.innerHTML = '<td class="' + ownerCls + '">' + esc(f.ownerPhone || '-') + '</td>' +
       '<td>' + esc(f.date) + '</td>' +
       '<td>' + esc(f.plate || '-') + '</td>' +
+      '<td>' + esc(f.person || '-') + '</td>' +
       '<td>' + Number(f.liters).toFixed(2) + '</td>' +
       '<td>' + esc(f.note || '-') + '</td>' +
       '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editFuel(' + f.id + ')">编辑</button>' +
@@ -1755,7 +1865,6 @@ function render(){
   var calcTypeEl = document.querySelector('input[name="calcType"]:checked');
   var calcType = calcTypeEl ? calcTypeEl.value : 'load';
 
-  // 当月总趟数（用于 34 趟门槛判断）
   var periodOwnerTrips = {};
   data.forEach(function(r){
     var key = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
@@ -1841,6 +1950,35 @@ function render(){
     fuelSumBody.appendChild(tr);
   });
 
+  var personFuelMap = {};
+  fuel.forEach(function(f){
+    var period = settlePeriod(f.date);
+    var owner = f.ownerPhone || '';
+    var person = f.person || '未填';
+    var key = period + '||' + owner + '||' + person;
+    if(!personFuelMap[key]){
+      personFuelMap[key] = {period:period, owner:owner, person:person, count:0, liters:0, notes:[]};
+    }
+    personFuelMap[key].count += 1;
+    personFuelMap[key].liters += Number(f.liters || 0);
+    if(f.note) personFuelMap[key].notes.push(f.note);
+  });
+
+  var pfBody = document.querySelector('#personFuelTable tbody');
+  pfBody.innerHTML = '';
+  Object.values(personFuelMap).sort(function(a,b){
+    return a.period.localeCompare(b.period) || a.owner.localeCompare(b.owner) || a.person.localeCompare(b.person);
+  }).forEach(function(s){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="' + ownerCls + '">' + esc(s.owner || '-') + '</td>' +
+      '<td>' + esc(s.period) + '月结</td>' +
+      '<td>' + esc(s.person) + '</td>' +
+      '<td>' + s.count + '</td>' +
+      '<td>' + s.liters.toFixed(1) + '</td>' +
+      '<td>' + esc(s.notes.length ? s.notes.join('；') : '-') + '</td>';
+    pfBody.appendChild(tr);
+  });
+
   var overtimeByPeriodOwner = {};
   var bonusByPeriodOwner = {};
   overtime.forEach(function(o){
@@ -1888,7 +2026,6 @@ function render(){
     payBody.appendChild(tr);
   });
 
-  // 全年油耗统计（用 allWork/allFuel，不受周期筛选影响）
   var nowD = new Date();
   var ny = nowD.getFullYear(), nm = nowD.getMonth() + 1, nd = nowD.getDate();
   var yearEndYear = ny;
