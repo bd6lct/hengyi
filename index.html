@@ -2486,6 +2486,21 @@ function render(){
 
   var gfBody = document.querySelector('#groupFuelSumTable tbody');
   gfBody.innerHTML = '';
+  var isViewAllG = isAdmin && adminViewMode === 'all';
+Object.keys(coopPools).forEach(function(pk){
+  var p = coopPools[pk];
+  if(!p || p.groupName === '个人组'){ delete coopPools[pk]; return; }
+  if(!isViewAllG){
+    var joined = false;
+    if(p.drivers){
+      Object.keys(p.drivers).forEach(function(dk){
+        var d = p.drivers[dk];
+        if((d.owner || dk) === currentPhone) joined = true;
+      });
+    }
+    if(!joined) delete coopPools[pk];
+  }
+});
   poolRows.sort(function(a,b){
     return String(a.period).localeCompare(String(b.period)) || String(a.plate).localeCompare(String(b.plate)) || String(a.groupName).localeCompare(String(b.groupName));
   }).forEach(function(p){
