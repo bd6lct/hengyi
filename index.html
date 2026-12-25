@@ -2596,11 +2596,17 @@ Object.values(fuelMap).sort(function(a,b){
   var diff = s.stdFuel - actual;
   var poKey = s.period + '||' + s.owner;
 var inCoop = false;
-if(periodDiffByOwner && periodDiffByOwner[poKey] !== undefined){
-  inCoop = true;
+if(typeof coopPools !== 'undefined' && coopPools){
+  Object.keys(coopPools).forEach(function(pk){
+    var p = coopPools[pk];
+    if(p.period === s.period && p.drivers && p.drivers[s.owner]){
+      inCoop = true;
+    }
+  });
+}
+if(inCoop && periodDiffByOwner && periodDiffByOwner[poKey] !== undefined){
   diff = periodDiffByOwner[poKey];
 }
-
  var diffClass = diff > 0 ? 'positive' : 'negative';
   var diffSign = diff > 0 ? '+' : (diff < 0 ? '-' : '');
   var tr = document.createElement('tr');
