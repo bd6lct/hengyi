@@ -2799,6 +2799,9 @@ allVFuel.forEach(function(f){
 });
 
   var yearDiffClass = yearDiff > 0 ? 'positive' : 'negative';
+  yearStd = Number(yearStd) || 0;
+yearActual = Number(yearActual) || 0;
+yearDiff = Number(yearDiff) || 0;
   var yearSign = yearDiff > 0 ? '+' : (yearDiff < 0 ? '-' : '');
 
   document.getElementById('totalBox').innerHTML =
