@@ -2838,7 +2838,7 @@ document.getElementById('totalBox').innerHTML =
   '全年累计节油：<b class="' + yearDiffClass + '">' + yearSign + Math.abs(yearDiff).toFixed(1) + ' L</b>' +
   '<div class="hint">计价方式：' + (calcType === 'load' ? '默认按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；34趟门槛按个人当月总趟数计算；合油车按整车总账、按趟数比例分摊；油耗折算单价当前为 ' + oilUnitPrice.toFixed(2) + ' 元/L（为0时不影响实发）。</div>';
   }
-}
+
 document.getElementById('date').value = todayStr();
 document.getElementById('fuelDate').value = todayStr();
 document.getElementById('overtimeDate').value = todayStr();
