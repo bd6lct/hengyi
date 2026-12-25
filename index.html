@@ -2356,7 +2356,7 @@ if(sumPeriodEl){
   var visibleRules = oilRules.filter(function(rule){
     if(isAdmin && adminViewMode === 'all') return true;
     if(rule.ownerPhone === currentPhone) return true;
-    return rule.plate && myPlateSet[rule.plate];
+    return rule.ownerPhone === currentPhone;
   });
 
   visibleRules.forEach(function(rule){
