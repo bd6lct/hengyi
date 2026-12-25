@@ -2785,17 +2785,44 @@ if(isSettleMonth){
   }
 var currentViewOwner = '';
 if(isAdmin && adminViewMode === 'all'){
-  currentViewOwner = (adminUserFilter === 'all') ? 'ALL' : adminUserFilter;
+  currentViewOwner = (adminUserFilter && adminUserFilter !== 'all') ? adminUserFilter : 'ALL';
 } else {
-  currentViewOwner = currentPhone;
- var yearDiff = 0;
-if(currentViewOwner === 'ALL'){
-  Object.keys(viewOwners).forEach(function(o){ yearDiff += (yearDiffByOwner[o] || 0); });
-} else {
-  yearDiff = yearDiffByOwner[currentViewOwner] || 0;
+  currentViewOwner = currentPhone || '';
 }
-var yearStd = 0, yearActual = 0;
 
+var yearStd = 0, yearActual = 0, yearDiff = 0;
+
+if(currentViewOwner === 'ALL'){
+  allVWork.forEach(function(r){
+    if(r.date && r.date >= settleStart && r.date <= settleEnd){
+      yearStd += Number(getStdFuel(r.tank, r.from, r.to) || 0) * Number(r.trips || 1);
+    }
+  });
+  allVFuel.forEach(function(f){
+    if(f.date && f.date >= settleStart && f.date <= settleEnd){
+      yearActual += Number(f.liters || 0);
+    }
+  });
+  Object.keys(viewOwners).forEach(function(o){ yearDiff += Number(yearDiffByOwner[o] || 0); });
+} else {
+  allVWork.forEach(function(r){
+    if((r.ownerPhone || '') !== currentViewOwner) return;
+    if(r.date && r.date >= settleStart && r.date <= settleEnd){
+      yearStd += Number(getStdFuel(r.tank, r.from, r.to) || 0) * Number(r.trips || 1);
+    }
+  });
+  allVFuel.forEach(function(f){
+    if((f.ownerPhone || '') !== currentViewOwner) return;
+    if(f.date && f.date >= settleStart && f.date <= settleEnd){
+      yearActual += Number(f.liters || 0);
+    }
+  });
+  yearDiff = Number(yearDiffByOwner[currentViewOwner] || 0);
+}
+
+yearStd = Number(yearStd) || 0;
+yearActual = Number(yearActual) || 0;
+yearDiff = Number(yearDiff) || 0;
 }
 allVWork.forEach(function(r){
   if((r.ownerPhone || '') !== currentViewOwner) return;
