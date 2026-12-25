@@ -2380,32 +2380,26 @@ if(sumPeriodEl){
     fuelMap[key].actualFuel += Number(f.liters);
   });
 
-  var fuelSumBody = document.querySelector('#fuelSumTable tbody');
-  fuelSumBody.innerHTML = '';
+ 
+ var fuelSumBody = document.querySelector('#fuelSumTable tbody');
+fuelSumBody.innerHTML = '';
 
-  Object.values(fuelMap).sort(function(a,b){
-    return a.period.localeCompare(b.period) || a.owner.localeCompare(b.owner);
-  }).forEach(function(s){
-    var actual = s.actualFuel || 0;
-    var diff = s.stdFuel - actual;
-    var poKey = s.period + '||' + s.owner;
-var inCoop = Object.values(coopPools).some(function(p){
-  return p.period === s.period && p.drivers && p.drivers[s.owner];
+Object.values(fuelMap).sort(function(a,b){
+  return a.period.localeCompare(b.period) || a.owner.localeCompare(b.owner);
+}).forEach(function(s){
+  var actual = s.actualFuel || 0;
+  var diff = s.stdFuel - actual;
+  var diffClass = diff > 0 ? 'positive' : 'negative';
+  var diffSign = diff > 0 ? '+' : (diff < 0 ? '-' : '');
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td class="' + ownerCls + '">' + esc(s.owner || '-') + '</td>' +
+    '<td>' + esc(s.period) + '月结</td>' +
+    '<td>' + s.trips + '</td>' +
+    '<td>' + s.stdFuel.toFixed(1) + '</td>' +
+    '<td>' + actual.toFixed(1) + '</td>' +
+    '<td class="' + diffClass + '">' + diffSign + Math.abs(diff).toFixed(1) + '</td>';
+  fuelSumBody.appendChild(tr);
 });
-if(inCoop && periodDiffByOwner[poKey] !== undefined){
-  diff = periodDiffByOwner[poKey];
-}
-    var diffClass = diff > 0 ? 'positive' : 'negative';
-    var diffSign = diff > 0 ? '+' : (diff < 0 ? '-' : '');
-    var tr = document.createElement('tr');
-    tr.innerHTML = '<td class="' + ownerCls + '">' + esc(s.owner || '-') + '</td>' +
-      '<td>' + esc(s.period) + '月结</td>' +
-      '<td>' + s.trips + '</td>' +
-      '<td>' + s.stdFuel.toFixed(1) + '</td>' +
-      '<td>' + actual.toFixed(1) + '</td>' +
-      '<td class="' + diffClass + '">' + diffSign + Math.abs(diff).toFixed(1) + '</td>';
-    fuelSumBody.appendChild(tr);
-  });
 
   var personFuelMap = {};
   fuel.forEach(function(f){
