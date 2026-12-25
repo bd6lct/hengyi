@@ -2823,7 +2823,7 @@ if(currentViewOwner === 'ALL'){
 yearStd = Number(yearStd) || 0;
 yearActual = Number(yearActual) || 0;
 yearDiff = Number(yearDiff) || 0;
-}
+
 allVWork.forEach(function(r){
   if((r.ownerPhone || '') !== currentViewOwner) return;
   if(r.date && r.date >= settleStart && r.date <= settleEnd){
