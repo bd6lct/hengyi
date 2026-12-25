@@ -2771,15 +2771,20 @@ if(isSettleMonth){
       if(o) viewOwners[o] = true;
     });
   }
-
-  var yearDiff = 0;
+var currentViewOwner = '';
+if(isAdmin && adminViewMode === 'all'){
+  currentViewOwner = (adminUserFilter === 'all') ? 'ALL' : adminUserFilter;
+} else {
+  currentViewOwner = currentPhone;
+ var yearDiff = 0;
+if(currentViewOwner === 'ALL'){
   Object.keys(viewOwners).forEach(function(o){ yearDiff += (yearDiffByOwner[o] || 0); });
-
+} else {
+  yearDiff = yearDiffByOwner[currentViewOwner] || 0;
+}
 var yearStd = 0, yearActual = 0;
-var currentViewOwner = (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all')
-  ? adminUserFilter
-  : currentPhone;
 
+}
 allVWork.forEach(function(r){
   if((r.ownerPhone || '') !== currentViewOwner) return;
   if(r.date && r.date >= settleStart && r.date <= settleEnd){
