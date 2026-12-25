@@ -2509,24 +2509,14 @@ if(sumPeriodEl){
     var act = soloActual[skey] || 0;
     periodDiffByOwner[skey] = (periodDiffByOwner[skey] || 0) + (std - act);
     var parts = skey.split('||');
-    poolRows.push({
-      period: parts[0] || '', plate: '', groupName: '个人组',
-      startDate: '', endDate: '', trips: soloTrips[skey] || 0,
-      stdFuel: std, actualFuel: act, diff: std - act, shares: []
-    });
-  });
-
+  
   Object.keys(soloActual).forEach(function(skey){
     if(!(skey in soloTrips)){
       var act = soloActual[skey] || 0;
       periodDiffByOwner[skey] = (periodDiffByOwner[skey] || 0) - act;
       var parts = skey.split('||');
       poolRows.push({
-        period: parts[0] || '', plate: '', groupName: '个人组',
-        startDate: '', endDate: '', trips: 0,
-        stdFuel: 0, actualFuel: act, diff: -act, shares: []
-      });
-    }
+       
   });
 
 var gfBody = document.querySelector('#groupFuelSumTable tbody');
