@@ -2380,30 +2380,6 @@ if(sumPeriodEl){
     fuelMap[key].actualFuel += Number(f.liters);
   });
 
- 
-var fuelSumBody = document.querySelector('#fuelSumTable tbody');
-fuelSumBody.innerHTML = '';
-
-Object.values(fuelMap).sort(function(a,b){
-  return a.period.localeCompare(b.period) || a.owner.localeCompare(b.owner);
-}).forEach(function(s){
-  var actual = s.actualFuel || 0;
-  var diff = s.stdFuel - actual;
-var poKey = s.period + '||' + s.owner;
-
- var diffClass = diff > 0 ? 'positive' : 'negative';
-  var diffSign = diff > 0 ? '+' : (diff < 0 ? '-' : '');
-  var tr = document.createElement('tr');
-  tr.innerHTML = '<td class="' + ownerCls + '">' + esc(s.owner || '-') + '</td>' +
-    '<td>' + esc(s.period) + '月结</td>' +
-    '<td>' + s.trips + '</td>' +
-    '<td>' + s.stdFuel.toFixed(1) + '</td>' +
-  '<td>' + actual.toFixed(1) + '</td>' +
-  '<td class="' + diffClass + '">' + diffSign + Math.abs(diff).toFixed(1) + '</td>';
-fuelSumBody.appendChild(tr);
-  fuelSumBody.appendChild(tr);
-});
-
   var personFuelMap = {};
   fuel.forEach(function(f){
     var period = settlePeriod(f.date);
@@ -2609,6 +2585,32 @@ Object.values(coopPools).forEach(function(p){
     '<td class="' + diffClass + '">' + diffSign + Math.abs(p.diff).toFixed(1) + '</td>' +
     '<td style="white-space:normal;text-align:left">' + esc(shareText) + '</td>';
   gfBody.appendChild(tr);
+});
+  var fuelSumBody = document.querySelector('#fuelSumTable tbody');
+fuelSumBody.innerHTML = '';
+
+Object.values(fuelMap).sort(function(a,b){
+  return a.period.localeCompare(b.period) || a.owner.localeCompare(b.owner);
+}).forEach(function(s){
+  var actual = s.actualFuel || 0;
+  var diff = s.stdFuel - actual;
+  var poKey = s.period + '||' + s.owner;
+var inCoop = false;
+if(periodDiffByOwner && periodDiffByOwner[poKey] !== undefined){
+  inCoop = true;
+  diff = periodDiffByOwner[poKey];
+}
+
+ var diffClass = diff > 0 ? 'positive' : 'negative';
+  var diffSign = diff > 0 ? '+' : (diff < 0 ? '-' : '');
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td class="' + ownerCls + '">' + esc(s.owner || '-') + '</td>' +
+    '<td>' + esc(s.period) + '月结</td>' +
+    '<td>' + s.trips + '</td>' +
+   '<td>' + (inCoop ? '-' : s.stdFuel.toFixed(1)) + '</td>' +
+'<td>' + (inCoop ? '-' : actual.toFixed(1)) + '</td>' +
+  '<td class="' + diffClass + '">' + diffSign + Math.abs(diff).toFixed(1) + '</td>';
+  fuelSumBody.appendChild(tr);
 });
 
   var overtimeByPeriodOwner = {};
