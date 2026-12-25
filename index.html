@@ -2551,7 +2551,18 @@ if(sumPeriodEl){
 
 var gfBody = document.querySelector('#groupFuelSumTable tbody');
 gfBody.innerHTML = '';
+  var isViewAll = isAdmin && adminViewMode === 'all';
 Object.values(coopPools).forEach(function(p){
+  if(!isViewAll){
+  var joined = false;
+  if(p.drivers){
+    Object.keys(p.drivers).forEach(function(dk){
+      var d = p.drivers[dk];
+      if((d.owner || dk) === currentPhone) joined = true;
+    });
+  }
+  if(!joined) return;
+}
   p.diff = p.stdFuel - p.actualFuel;
   var shares = [];
   if(p.trips > 0){
@@ -2683,7 +2694,12 @@ Object.values(coopPools).forEach(function(p){
   Object.keys(overtimeByPeriodOwner).forEach(function(k){ payKeys[k] = true; });
   Object.keys(bonusByPeriodOwner).forEach(function(k){ payKeys[k] = true; });
   Object.keys(periodDiffByOwner).forEach(function(k){ payKeys[k] = true; });
-
+if(!(isAdmin && adminViewMode === 'all')){
+  Object.keys(payKeys).forEach(function(k){
+    var owner = (k.split('||')[1] || '');
+    if(owner !== currentPhone) delete payKeys[k];
+  });
+}
   if(showOwnerCol && adminUserFilter !== 'all'){
     Object.keys(payKeys).forEach(function(k){
       var owner = (k.split('||')[1] || '');
