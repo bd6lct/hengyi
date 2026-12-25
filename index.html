@@ -2397,8 +2397,10 @@ var poKey = s.period + '||' + s.owner;
   tr.innerHTML = '<td class="' + ownerCls + '">' + esc(s.owner || '-') + '</td>' +
     '<td>' + esc(s.period) + '月结</td>' +
     '<td>' + s.trips + '</td>' +
-   ''<td>' + s.stdFuel.toFixed(1) + '</td>' +
-'<td>' + actual.toFixed(1) + '</td>' +
+    '<td>' + s.stdFuel.toFixed(1) + '</td>' +
+  '<td>' + actual.toFixed(1) + '</td>' +
+  '<td class="' + diffClass + '">' + diffSign + Math.abs(diff).toFixed(1) + '</td>';
+fuelSumBody.appendChild(tr);
   fuelSumBody.appendChild(tr);
 });
 
