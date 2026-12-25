@@ -2511,12 +2511,11 @@ if(sumPeriodEl){
     var parts = skey.split('||');
   
   Object.keys(soloActual).forEach(function(skey){
-    if(!(skey in soloTrips)){
-      var act = soloActual[skey] || 0;
-      periodDiffByOwner[skey] = (periodDiffByOwner[skey] || 0) - act;
-      var parts = skey.split('||');
-      poolRows.push({
-       
+  if(!(skey in soloTrips)){
+    var act = soloActual[skey] || 0;
+    periodDiffByOwner[skey] = (periodDiffByOwner[skey] || 0) - act;
+  }
+});
   });
 
 var gfBody = document.querySelector('#groupFuelSumTable tbody');
