@@ -2595,7 +2595,12 @@ function render(){
   Object.keys(overtimeByPeriodOwner).forEach(function(k){ payKeys[k] = true; });
   Object.keys(bonusByPeriodOwner).forEach(function(k){ payKeys[k] = true; });
   Object.keys(periodDiffByOwner).forEach(function(k){ payKeys[k] = true; });
-
+if(!(isAdmin && adminViewMode === 'all')){
+  Object.keys(payKeys).forEach(function(k){
+    var owner = (k.split('||')[1] || '');
+    if(owner !== currentPhone) delete payKeys[k];
+  });
+}
   if(showOwnerCol && adminUserFilter !== 'all'){
     Object.keys(payKeys).forEach(function(k){
       var owner = (k.split('||')[1] || '');
