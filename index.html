@@ -2775,17 +2775,23 @@ if(isSettleMonth){
   var yearDiff = 0;
   Object.keys(viewOwners).forEach(function(o){ yearDiff += (yearDiffByOwner[o] || 0); });
 
-  var yearStd = 0, yearActual = 0;
-  allVWork.forEach(function(r){
-    if(r.date && r.date >= settleStart && r.date <= settleEnd){
-      yearStd += getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
-    }
-  });
-  allVFuel.forEach(function(f){
-    if(f.date && f.date >= settleStart && f.date <= settleEnd){
-      yearActual += Number(f.liters || 0);
-    }
-  });
+var yearStd = 0, yearActual = 0;
+var currentViewOwner = (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all')
+  ? adminUserFilter
+  : currentPhone;
+
+allVWork.forEach(function(r){
+  if((r.ownerPhone || '') !== currentViewOwner) return;
+  if(r.date && r.date >= settleStart && r.date <= settleEnd){
+    yearStd += getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
+  }
+});
+allVFuel.forEach(function(f){
+  if((f.ownerPhone || '') !== currentViewOwner) return;
+  if(f.date && f.date >= settleStart && f.date <= settleEnd){
+    yearActual += Number(f.liters || 0);
+  }
+});
 
   var yearDiffClass = yearDiff > 0 ? 'positive' : 'negative';
   var yearSign = yearDiff > 0 ? '+' : (yearDiff < 0 ? '-' : '');
