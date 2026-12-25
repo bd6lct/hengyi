@@ -784,7 +784,7 @@ function syncFuelDefaultsFromPrefs(){
   }
   var fuelOtherEl = document.getElementById('fuelOtherPerson');
   if(fuelOtherEl && currentPhone){
-    fuelOtherEl.value = localStorage.getItem(userKey('hengyi_other_driver')) || '';
+  fuelOtherEl.value = '';
   }
 }
 
@@ -1007,9 +1007,75 @@ function switchAdminView(mode){
 function changeAdminUserFilter(val){
   adminUserFilter = val;
   updateAdminBarUI();
+  if(val && val !== 'all' && val !== currentPhone){
+    loadOtherUserPrefs(val);
+  }
   render();
 }
 
+  async function loadOtherUserPrefs(phone){
+  if(!phone) return;
+  if(!ensureDbClient()) return;
+  try{
+    var res = await dbClient.rpc('get_user_prefs', { p_phone: phone });
+    var d = (res.data && res.data[0]) || null;
+    var pPlate='', pDriver='', pTank='39', pFrom='逸盛', pTo='高新';
+
+    if(d){
+      pPlate = d.last_plate || '';
+      pDriver = d.last_driver || '';
+      pTank = d.last_tank || '39';
+      pFrom = d.last_from || '逸盛';
+      pTo = d.last_to || '高新';
+    }
+
+    if(!pPlate || !pDriver){
+      var w = await dbClient.from('work_records')
+        .select('*')
+        .eq('owner_phone', phone)
+        .order('date',{ascending:false})
+        .order('id',{ascending:false})
+        .limit(1);
+      if(w.data && w.data[0]){
+        var r = w.data[0];
+        if(!pPlate) pPlate = r.plate || '';
+        if(!pDriver) pDriver = r.driver || '';
+        if(!d){ pTank = r.tank || '39'; pFrom = r.from_place || '逸盛'; pTo = r.to_place || '高新'; }
+      }
+    }
+
+    document.getElementById('plate').value = pPlate || '';
+    document.getElementById('driver').value = pDriver || '';
+    document.getElementById('tank').value = pTank || '39';
+    document.getElementById('from').value = pFrom || '逸盛';
+    document.getElementById('to').value = pTo || '高新';
+
+    document.getElementById('fuelPlate').value = pPlate || '';
+    document.getElementById('fuelPerson').value = pDriver || '';
+
+    var topEl = document.getElementById('currentUserText');
+    if(topEl){
+      topEl.textContent = '当前查看账号：' + (pDriver || phone) + '（' + phone + '）' + (pPlate ? ' / ' + pPlate : '');
+    }
+
+    var w2 = await dbClient.from('work_records')
+      .select('date')
+      .eq('owner_phone', phone)
+      .order('date',{ascending:false})
+      .limit(1);
+    if(w2.data && w2.data[0] && w2.data[0].date){
+      var p = settlePeriod(w2.data[0].date);
+      var periodEl = document.getElementById('periodFilter');
+      if(periodEl && p){
+        var has = false;
+        for(var i=0;i<periodEl.options.length;i++){
+          if(periodEl.options[i].value === p) has = true;
+        }
+        if(has) periodEl.value = p;
+      }
+    }
+  }catch(e){ console.error(e); }
+}
 function populateAdminUserSelect(){
   var sel = document.getElementById('adminUserSelect');
   if(!sel) return;
@@ -1599,7 +1665,7 @@ async function addRecord(){
 
     var res = await dbClient.from('work_records').insert({
       date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
-      load_tons: loadTons, unload_tons: unloadTons, owner_phone: currentPhone
+      load_tons: loadTons, unload_tons: unloadTons, owner_phone: (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone
     });
     if(res.error){ alertModal('保存失败：' + res.error.message); return; }
 
@@ -1724,7 +1790,6 @@ async function addFuel(shiftType){
   if(shiftType === 'other'){
     person = otherPerson;
     if(!person){ showToast('请填写对班姓名'); return; }
-    if(currentPhone) localStorage.setItem(userKey('hengyi_other_driver'), person);
   }else{
     if(!person) person = lastDriver || '';
     if(!person){ showToast('请填写加油人'); return; }
@@ -1746,7 +1811,7 @@ async function addFuel(shiftType){
       note: note,
       plate: plate,
       fuel_person: person,
-      owner_phone: currentPhone
+      owner_phone: (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone
     });
     if(res.error){ alertModal('保存失败：' + res.error.message); return; }
 
@@ -1850,12 +1915,13 @@ async function addOvertime(){
   btn.disabled = true; btn.textContent = '提交中...';
 
   try{
-    var res = await dbClient.from('overtime_records').insert({
-      date: date, amount: amount, bonus: bonus, owner_phone: currentPhone
-    });
-    if(res.error){ alertModal('保存失败：' + res.error.message); return; }
-
-    document.getElementById('overtimeAmount').value = '';
+  var res = await dbClient.from('overtime_records').insert({
+    date: date,
+    amount: amount,
+    bonus: bonus,
+    owner_phone: (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone
+  });
+  if(res.error){ alertModal('保存失败：' + res.error.message); return; }
     document.getElementById('overtimeBonus').value = '';
     await loadAll();
     showToast('已上传成功');
@@ -1934,7 +2000,7 @@ async function addOilRule(){
   btn.disabled = true; btn.textContent = '提交中...';
   try{
     var res = await dbClient.from('oil_group_rules').insert({
-      owner_phone: currentPhone,
+      owner_phone: (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone,
       plate: plate,
       driver: driver,
       start_date: startDate,
@@ -2518,16 +2584,20 @@ if(sumPeriodEl){
 
 var gfBody = document.querySelector('#groupFuelSumTable tbody');
 gfBody.innerHTML = '';
-  var isViewAll = isAdmin && adminViewMode === 'all';
+var viewOwnerG = currentPhone;
+if(isAdmin && adminViewMode === 'all'){
+  viewOwnerG = (adminUserFilter !== 'all') ? adminUserFilter : '';
+}
 Object.values(coopPools).forEach(function(p){
-  if(!isViewAll){
-  var joined = false;
-  if(p.drivers){
-    Object.keys(p.drivers).forEach(function(dk){
-      var d = p.drivers[dk];
-      if((d.owner || dk) === currentPhone) joined = true;
-    });
-  }
+  if(p.groupName === '个人组') return;
+  if(viewOwnerG){
+    var joined = false;
+    if(p.drivers){
+      Object.keys(p.drivers).forEach(function(dk){
+        var d = p.drivers[dk];
+        if((d.owner || dk) === viewOwnerG) joined = true;
+      });
+    }
   if(!joined) return;
 }
   p.diff = p.stdFuel - p.actualFuel;
@@ -2779,32 +2849,37 @@ if(isAdmin && adminViewMode === 'all'){
 
 var yearStd = 0, yearActual = 0, yearDiff = 0;
 
-if(currentViewOwner === 'ALL'){
-  allVWork.forEach(function(r){
+var viewOwner = currentPhone;
+if(isAdmin && adminViewMode === 'all'){
+  viewOwner = (adminUserFilter && adminUserFilter !== 'all') ? adminUserFilter : 'ALL';
+}
+
+if(viewOwner === 'ALL'){
+  workData.forEach(function(r){
     if(r.date && r.date >= settleStart && r.date <= settleEnd){
       yearStd += Number(getStdFuel(r.tank, r.from, r.to) || 0) * Number(r.trips || 1);
     }
   });
-  allVFuel.forEach(function(f){
+  fuelData.forEach(function(f){
     if(f.date && f.date >= settleStart && f.date <= settleEnd){
       yearActual += Number(f.liters || 0);
     }
   });
-  Object.keys(viewOwners).forEach(function(o){ yearDiff += Number(yearDiffByOwner[o] || 0); });
+  Object.keys(yearDiffByOwner).forEach(function(o){ yearDiff += Number(yearDiffByOwner[o] || 0); });
 } else {
-  allVWork.forEach(function(r){
-    if((r.ownerPhone || '') !== currentViewOwner) return;
+  workData.forEach(function(r){
+    if((r.ownerPhone || '') !== viewOwner) return;
     if(r.date && r.date >= settleStart && r.date <= settleEnd){
       yearStd += Number(getStdFuel(r.tank, r.from, r.to) || 0) * Number(r.trips || 1);
     }
   });
-  allVFuel.forEach(function(f){
-    if((f.ownerPhone || '') !== currentViewOwner) return;
+  fuelData.forEach(function(f){
+    if((f.ownerPhone || '') !== viewOwner) return;
     if(f.date && f.date >= settleStart && f.date <= settleEnd){
       yearActual += Number(f.liters || 0);
     }
   });
-  yearDiff = Number(yearDiffByOwner[currentViewOwner] || 0);
+  yearDiff = Number(yearDiffByOwner[viewOwner] || 0);
 }
 
 yearStd = Number(yearStd) || 0;
