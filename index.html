@@ -2381,7 +2381,7 @@ if(sumPeriodEl){
   });
 
  
- ('#fuelSumTable tbody');
+var fuelSumBody = document.querySelector('#fuelSumTable tbody');
 fuelSumBody.innerHTML = '';
 
 Object.values(fuelMap).sort(function(a,b){
@@ -2390,21 +2390,15 @@ Object.values(fuelMap).sort(function(a,b){
   var actual = s.actualFuel || 0;
   var diff = s.stdFuel - actual;
 var poKey = s.period + '||' + s.owner;
-var rawDiff = s.stdFuel - actual;
-var allocDiff = (periodDiffByOwner && periodDiffByOwner[poKey] !== undefined) ? periodDiffByOwner[poKey] : rawDiff;
-var inCoop = Math.abs(allocDiff - rawDiff) > 0.0001;
-if(inCoop){
-  diff = allocDiff;
-}
 
-  var diffSign = diff > 0 ? '+' : (diff < 0 ? '-' : '');
+ var diffClass = diff > 0 ? 'positive' : 'negative';
   var tr = document.createElement('tr');
   tr.innerHTML = '<td class="' + ownerCls + '">' + esc(s.owner || '-') + '</td>' +
     '<td>' + esc(s.period) + '月结</td>' +
     '<td>' + s.trips + '</td>' +
     '<td>' + s.stdFuel.toFixed(1) + '</td>' +
-   '<td>' + (inCoop ? '-' : s.stdFuel.toFixed(1)) + '</td>' +
-'<td>' + (inCoop ? '-' : actual.toFixed(1)) + '</td>' +
+   ''<td>' + s.stdFuel.toFixed(1) + '</td>' +
+'<td>' + actual.toFixed(1) + '</td>' +
   fuelSumBody.appendChild(tr);
 });
 
