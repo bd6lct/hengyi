@@ -2388,6 +2388,13 @@ if(sumPeriodEl){
   }).forEach(function(s){
     var actual = s.actualFuel || 0;
     var diff = s.stdFuel - actual;
+    var poKey = s.period + '||' + s.owner;
+var inCoop = Object.values(coopPools).some(function(p){
+  return p.period === s.period && p.drivers && p.drivers[s.owner];
+});
+if(inCoop && periodDiffByOwner[poKey] !== undefined){
+  diff = periodDiffByOwner[poKey];
+}
     var diffClass = diff > 0 ? 'positive' : 'negative';
     var diffSign = diff > 0 ? '+' : (diff < 0 ? '-' : '');
     var tr = document.createElement('tr');
