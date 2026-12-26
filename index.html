@@ -768,13 +768,13 @@ function switchSubTab(tab){
 
 function loadUserPrefs(){
   if(!currentPhone){
-    lastTank='39'; lastPlate=''; lastDriver=''; lastFrom='逸盛'; lastTo='高新';
+    lastTank='39'; lastPlate=''; lastDriver=''; lastFrom='新材料'; lastTo='高新';
     return;
   }
   lastTank = localStorage.getItem(userKey('hengyi_last_tank')) || '39';
   lastPlate = localStorage.getItem(userKey('hengyi_last_plate')) || '';
   lastDriver = localStorage.getItem(userKey('hengyi_last_driver')) || '';
-  lastFrom = localStorage.getItem(userKey('hengyi_last_from')) || '逸盛';
+  lastFrom = localStorage.getItem(userKey('hengyi_last_from')) || '新材料';
   lastTo = localStorage.getItem(userKey('hengyi_last_to')) || '高新';
 }
 
@@ -834,7 +834,7 @@ if(d){
       if(d.last_plate) lastPlate = d.last_plate;
       if(d.last_driver) lastDriver = d.last_driver;
       if(d.last_tank) lastTank = d.last_tank;
-      if(d.last_from) lastFrom = d.last_from;
+      if(!localStorage.getItem(userKey('hengyi_last_from')) && d.last_from) lastFrom = d.last_from;
       if(d.last_to) lastTo = d.last_to;
       if(currentPhone){
         localStorage.setItem(userKey('hengyi_last_plate'), lastPlate);
