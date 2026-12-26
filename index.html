@@ -2805,6 +2805,7 @@ if(isSettleMonth){
 
     var gross = tonAndSub + fixedSubsidy + ot + bonus;
     var net = gross - totalDeduction + oilPay;
+    if(net < 0) net = 0;
     totalGross += gross;
     totalNet += net;
     totalOilPay += oilPay;
