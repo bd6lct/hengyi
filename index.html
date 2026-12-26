@@ -287,10 +287,11 @@
           <option value="all">全部</option>
         </select>
       </div>
+      <button class="red" onclick="batchDeleteWork()" style="margin-bottom:10px">批量删除选中</button>
       <table id="detailTable">
         <thead>
           <tr>
-            <th>序号</th><th class="col-owner hidden">所属账号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
+           <th><input type="checkbox" id="workCheckAll" onchange="toggleAllWork(this.checked)" style="width:auto;height:auto;margin:0"></th> <th>序号</th><th class="col-owner hidden">所属账号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
             <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th><th>操作</th>
           </tr>
         </thead>
@@ -1701,6 +1702,30 @@ setTimeout(function(){ showAutoPopup('今天的你辛苦了，睡个好觉吧。
   }
 }
 
+  function toggleAllWork(checked){
+  document.querySelectorAll('#detailTable .work-check').forEach(function(cb){
+    cb.checked = checked;
+  });
+}
+
+async function batchDeleteWork(){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+  var checked = Array.prototype.slice.call(document.querySelectorAll('#detailTable .work-check:checked'));
+  if(checked.length === 0){ showToast('请先勾选要删除的工作记录'); return; }
+  var ids = checked.map(function(cb){ return Number(cb.value); });
+  var ok = await confirmModal('确认批量删除选中的 ' + ids.length + ' 条工作记录吗？');
+  if(!ok) return;
+  var viewAll = isAdmin && adminViewMode === 'all';
+  var q = dbClient.from('work_records').delete().in('id', ids);
+  if(!viewAll) q = q.eq('owner_phone', currentPhone);
+  var res = await q;
+  if(res.error){ alertModal('批量删除失败：' + res.error.message); return; }
+  var allCb = document.getElementById('workCheckAll');
+  if(allCb) allCb.checked = false;
+  await loadAll();
+  showToast('已批量删除 ' + ids.length + ' 条');
+}
+
 async function delRecord(id){
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var ok = await confirmModal('确认删除这条工作记录吗？');
@@ -2346,7 +2371,8 @@ if(sumPeriodEl){
   data.forEach(function(r, index){
     var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td>' + (index + 1) + '</td>' +
+    tr.innerHTML = '<td><input type="checkbox" class="work-check" value="' + r.id + '" style="width:auto;height:auto;margin:0"></td>' +
+  '<td>' + (index + 1) + '</td>' +
       '<td class="' + ownerCls + '">' + esc(r.ownerPhone || '-') + '</td>' +
       '<td>' + esc(r.date) + '</td>' +
       '<td>' + esc(r.tank || '39') + '方</td>' +
