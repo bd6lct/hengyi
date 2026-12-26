@@ -95,7 +95,7 @@
 <div id="welcomeCard">
   <div class="welcome-icon">👋</div>
   <div class="welcome-text" id="welcomeText"></div>
-  <div class="welcome-sub">登录成功 · 欢迎回来</div>
+  <div class="welcome-sub" id="welcomeSub">登录成功 · 欢迎回来</div>
   <div class="welcome-bar" id="welcomeBar"></div>
 </div>
 
@@ -666,12 +666,16 @@ document.getElementById('modalOk').onclick = function(){
 document.getElementById('modalCancel').onclick = function(){ closeModal(null); };
 document.getElementById('modalMask').onclick = function(){ closeModal(null); };
 
-function showAutoPopup(msg, ms){
+function showAutoPopup(msg, ms, subMsg){
   if(modalResolve) return;
   if(autoPopupTimer){ clearTimeout(autoPopupTimer); autoPopupTimer = null; }
   var card = document.getElementById('welcomeCard');
   var textEl = document.getElementById('welcomeText');
   var barEl = document.getElementById('welcomeBar');
+  var subEl = document.getElementById('welcomeSub');
+  if(subEl){
+  subEl.textContent = (typeof subMsg === 'string') ? subMsg : '登录成功 · 欢迎回来';
+}
   if(!card || !textEl) return;
   var dur = ms || 1500;
   textEl.textContent = msg || '';
@@ -1682,7 +1686,7 @@ async function addRecord(){
     document.getElementById('unloadTons').value = '';
     await loadAll();
     showToast('已上传成功');
-setTimeout(function(){ showAutoPopup('今天的你辛苦了，请好好休息吧。', 2000); }, 800);
+setTimeout(function(){ showAutoPopup('今天的你辛苦了，睡个好觉吧。', 2000, ''); }, 300);
   } finally {
     submittingWork = false;
     btn.disabled = false; btn.textContent = oldText;
