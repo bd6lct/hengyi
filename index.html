@@ -1604,6 +1604,10 @@ async function saveWorkEdit(){
   var unloadTons = parseFloat(document.getElementById('unloadTons').value) || 0;
   if(!date){ showToast('请选择日期'); return; }
   if(loadTons < 0 || unloadTons < 0){ showToast('装货、卸货重量不能为负数！'); return; }
+  if(!isAdmin){
+  if(loadTons > 0 && (loadTons < 25 || loadTons > 40)){ showToast('装货重量必须在25～40吨之间'); return; }
+  if(unloadTons > 0 && (unloadTons < 25 || unloadTons > 40)){ showToast('卸货重量必须在25～40吨之间'); return; }
+}
   if(loadTons <= 0 && unloadTons <= 0){ showToast('装货或卸货重量至少填一个'); return; }
   if(!plate){ showToast('请先填写车牌号'); return; }
   if(!driver){ showToast('请先填写驾驶员姓名'); return; }
@@ -1644,6 +1648,10 @@ async function addRecord(){
 
   if(!date){ showToast('请选择日期'); return; }
   if(loadTons < 0 || unloadTons < 0){ showToast('装货、卸货重量不能为负数！'); return; }
+  if(!isAdmin){
+  if(loadTons > 0 && (loadTons < 25 || loadTons > 40)){ showToast('装货重量必须在25～40吨之间'); return; }
+  if(unloadTons > 0 && (unloadTons < 25 || unloadTons > 40)){ showToast('卸货重量必须在25～40吨之间'); return; }
+}
   if(loadTons <= 0 && unloadTons <= 0){ showToast('装货或卸货重量至少填一个'); return; }
   if(!plate){ showToast('请先填写车牌号'); return; }
   if(!driver){ showToast('请先填写驾驶员姓名'); return; }
