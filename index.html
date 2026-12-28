@@ -810,17 +810,25 @@ function syncInputsFromPrefs(){
 function saveFrom(v){ lastFrom = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_from'), v); saveCloudPrefs(); }
 function saveTo(v){ lastTo = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_to'), v); saveCloudPrefs(); }
 
-async function saveCloudPrefs(){
-  if(!currentPhone) return;
+async function saveCloudPrefs(targetPhone, prefs){
+  var phone = targetPhone || currentPhone;
+  if(!phone) return;
   if(!ensureDbClient()) return;
+  var p = prefs || {
+    lastPlate: lastPlate,
+    lastDriver: lastDriver,
+    lastTank: lastTank,
+    lastFrom: lastFrom,
+    lastTo: lastTo
+  };
   try{
     await dbClient.from('app_users').update({
-      last_plate: lastPlate || '',
-      last_driver: lastDriver || '',
-      last_tank: lastTank || '39',
-      last_from: lastFrom || '逸盛',
-      last_to: lastTo || '高新'
-    }).eq('phone', currentPhone);
+      last_plate: p.lastPlate || '',
+      last_driver: p.lastDriver || '',
+      last_tank: p.lastTank || '39',
+      last_from: p.lastFrom || '新材料',
+      last_to: p.lastTo || '高新'
+    }).eq('phone', phone);
   }catch(e){ console.error(e); }
 }
 
@@ -904,7 +912,7 @@ function confirmPlateChange(inp){
   if(!lastPlate){
     lastPlate = newVal;
     if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
-    saveCloudPrefs();
+    saveCloudPrefs((isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : null);
     syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     return;
@@ -913,7 +921,7 @@ function confirmPlateChange(inp){
     if(!ok){ inp.value = lastPlate; return; }
     lastPlate = newVal;
     if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
-    saveCloudPrefs();
+    saveCloudPrefs((isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : null);
     syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     showToast('默认车牌已改为：' + newVal);
@@ -927,7 +935,7 @@ function confirmDriverChange(inp){
   if(!lastDriver){
     lastDriver = newVal;
     if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
-    saveCloudPrefs();
+    saveCloudPrefs((isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : null);
     syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     updateTopGreeting();
