@@ -2562,34 +2562,34 @@ function render(){
     periodOwnerTrips[key] = (periodOwnerTrips[key] || 0) + Number(r.trips || 1);
   });
 
-  var tbody = document.querySelector('#detailTable tbody');
-  tbody.innerHTML = '';
-  data.forEach(function(r, index){
-    var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
-    var poKey = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
-    var monthTrips = periodOwnerTrips[poKey] || 0;
-    var price = getPrice(r.tank, r.to, monthTrips);
-    var tons = calcType === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0);
-    var sub = getSubsidy(r.from, r.to);
-    var tripWage = tons * price + sub;
+ var tbody = document.querySelector('#detailTable tbody');
+tbody.innerHTML = '';
+data.forEach(function(r, index){
+  var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
+  var poKey = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
+  var monthTrips = periodOwnerTrips[poKey] || 0;
+  var price = getPrice(r.tank, r.to, monthTrips);
+  var tons = calcType === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0);
+  var sub = getSubsidy(r.from, r.to);
+  var tripWage = tons * price + sub;
 
-    var tr = document.createElement('tr');
-    tr.innerHTML = '<td>' + (index + 1) + '</td>' +
-      '<td class="' + ownerCls + '">' + esc(r.ownerPhone || '-') + '</td>' +
-      '<td>' + esc(r.date) + '</td>' +
-      '<td>' + esc(r.tank || '39') + '方</td>' +
-      '<td>' + esc(r.from) + '</td>' +
-      '<td>' + esc(r.to) + '</td>' +
-      '<td>' + esc(r.plate || '-') + '</td>' +
-      '<td>' + esc((adminAllPhones[r.ownerPhone || ''] && (adminAllPhones[r.ownerPhone || ''].lastDriver || adminAllPhones[r.ownerPhone || ''].name)) || r.driver || '-') + '</td>' +
-      '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
-      '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
-      '<td>' + stdFuel.toFixed(1) + '</td>' +
-      '<td>' + tripWage.toFixed(2) + '</td>' +
-      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">编辑</button>' +
-      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删除</button></td>';
-    tbody.appendChild(tr);
-  });
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td>' + (index + 1) + '</td>' +
+    '<td class="' + ownerCls + '">' + esc(r.ownerPhone || '-') + '</td>' +
+    '<td>' + esc(r.date) + '</td>' +
+    '<td>' + esc(r.tank || '39') + '方</td>' +
+    '<td>' + esc(r.from) + '</td>' +
+    '<td>' + esc(r.to) + '</td>' +
+    '<td>' + esc(r.plate || '-') + '</td>' +
+    '<td>' + esc(r.driver || '-') + '</td>' +
+    '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
+    '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
+    '<td>' + stdFuel.toFixed(1) + '</td>' +
+    '<td>' + tripWage.toFixed(2) + '</td>' +
+    '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">编辑</button>' +
+    '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删除</button></td>';
+  tbody.appendChild(tr);
+});
 
   var otBody = document.querySelector('#overtimeTable tbody');
   otBody.innerHTML = '';
