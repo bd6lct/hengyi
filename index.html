@@ -2574,8 +2574,7 @@ function render(){
     var tripWage = tons * price + sub;
 
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td><input type="checkbox" class="work-check" value="' + r.id + '" style="width:auto;height:auto;margin:0"></td>' +
-      '<td>' + (index + 1) + '</td>' +
+    tr.innerHTML = '<td>' + (index + 1) + '</td>' +
       '<td class="' + ownerCls + '">' + esc(r.ownerPhone || '-') + '</td>' +
       '<td>' + esc(r.date) + '</td>' +
       '<td>' + esc(r.tank || '39') + '方</td>' +
