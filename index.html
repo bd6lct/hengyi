@@ -2267,9 +2267,9 @@ async function confirmOilRule(id){
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var rule = oilRules.find(function(x){ return x.id === id; });
   if(!rule) return;
-  if(!isAdmin && rule.partnerPhone !== currentPhone){
-    showToast('只有被邀请的账号可以确认'); return;
-  }
+  if(rule.partnerPhone !== currentPhone && !(isAdmin && adminViewMode === 'all')){
+  showToast('只有被邀请的账号或管理员管理全部视图可以确认'); return;
+}
   var ok = await confirmModal(
     '确认同意以下合油申请吗？\n' +
     '发起账号：' + (rule.ownerPhone || '-') + '\n' +
@@ -2283,7 +2283,7 @@ async function confirmOilRule(id){
     confirmed_by: currentPhone,
     confirmed_at: new Date().toISOString()
   }).eq('id', id);
-  if(!isAdmin) q = q.eq('partner_phone', currentPhone);
+  if(!(isAdmin && adminViewMode === 'all')) q = q.eq('partner_phone', currentPhone);
   var res = await q;
   if(res.error){ alertModal('确认失败：' + res.error.message); return; }
   showToast('已确认合油');
@@ -2294,13 +2294,13 @@ async function rejectOilRule(id){
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var rule = oilRules.find(function(x){ return x.id === id; });
   if(!rule) return;
-  if(!isAdmin && rule.partnerPhone !== currentPhone){
-    showToast('只有被邀请的账号可以拒绝'); return;
-  }
+ if(rule.partnerPhone !== currentPhone && !(isAdmin && adminViewMode === 'all')){
+  showToast('只有被邀请的账号或管理员管理全部视图可以拒绝'); return;
+}
   var ok = await confirmModal('拒绝这条合油请求吗？');
   if(!ok) return;
   var q = dbClient.from('oil_group_rules').update({ status: 'rejected' }).eq('id', id);
-  if(!isAdmin) q = q.eq('partner_phone', currentPhone);
+  if(!(isAdmin && adminViewMode === 'all')) q = q.eq('partner_phone', currentPhone);
   var res = await q;
   if(res.error){ alertModal('拒绝失败：' + res.error.message); return; }
   showToast('已拒绝');
@@ -2628,7 +2628,7 @@ data.forEach(function(r, index){
     var partnerText = rule.partnerPhone ? (partnerName ? (partnerName + '（' + rule.partnerPhone + '）') : rule.partnerPhone) : '-';
 
     var opBtns = '';
-    if(rule.mode === 'coop' && rule.status === 'pending' && (rule.partnerPhone === currentPhone || isAdmin)){
+    if(rule.mode === 'coop' && rule.status === 'pending' && (rule.partnerPhone === currentPhone || (isAdmin && adminViewMode === 'all'))){
       opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="confirmOilRule(' + rule.id + ')">确认合油</button>';
       opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="rejectOilRule(' + rule.id + ')">拒绝</button>';
     }
