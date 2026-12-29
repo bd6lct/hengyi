@@ -771,6 +771,11 @@ function updateTopGreeting(){
 }
 
 function switchSubTab(tab){
+  if(tab !== 'work' && editingWorkId !== null) cancelWorkEdit();
+  if(tab !== 'fuel' && editingFuelId !== null) cancelFuelEdit();
+  if(tab !== 'ot' && editingOtId !== null) cancelOvertimeEdit();
+  if(tab !== 'group' && editingRuleId !== null) cancelOilRuleEdit();
+
   var map = { work:'subWork', fuel:'subFuel', detail:'subDetail', ot:'subOt', group:'subGroup', sum:'subSum', help:'subHelp' };
   Object.keys(map).forEach(function(k){
     document.getElementById(map[k]).classList.add('hidden');
@@ -780,12 +785,7 @@ function switchSubTab(tab){
   document.getElementById(map[tab]).classList.remove('hidden');
   var activeBtn = document.getElementById('subTab' + tab.charAt(0).toUpperCase() + tab.slice(1));
   if(activeBtn) activeBtn.classList.add('active');
-  if(tab === 'group'){
-  var rd = document.getElementById('ruleDriver');
-  var dv = (document.getElementById('driver').value || '').trim();
-  if(rd) rd.placeholder = dv ? ('如 ' + dv + '，可留空') : '如工作首页填写的驾驶员，可留空';
-}
-window.scrollTo({top:0, behavior:'smooth'});
+  window.scrollTo({top:0, behavior:'smooth'});
 }
 
 function loadUserPrefs(){
@@ -1679,13 +1679,15 @@ function showWorkEditMode(id){
   document.getElementById('workSaveBtn').classList.remove('hidden');
   document.getElementById('workCancelBtn').classList.remove('hidden');
 }
-function cancelWorkEdit(){
+  function cancelWorkEdit(){
   editingWorkId = null;
   document.getElementById('workEditTip').classList.add('hidden');
   document.getElementById('workSubmitBtn').classList.remove('hidden');
   document.getElementById('workSaveBtn').classList.add('hidden');
   document.getElementById('workCancelBtn').classList.add('hidden');
   syncInputsFromPrefs();
+  document.getElementById('loadTons').value = '';
+  document.getElementById('unloadTons').value = '';
 }
 function editRecord(id){
   var r = workData.find(function(x){ return x.id === id; });
