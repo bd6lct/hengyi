@@ -2627,14 +2627,24 @@ data.forEach(function(r, index){
     var ownerText = ownerName ? (ownerName + '（' + rule.ownerPhone + '）') : (rule.ownerPhone || '-');
     var partnerText = rule.partnerPhone ? (partnerName ? (partnerName + '（' + rule.partnerPhone + '）') : rule.partnerPhone) : '-';
 
-    var opBtns = '';
-    if(rule.mode === 'coop' && rule.status === 'pending' && (rule.partnerPhone === currentPhone || (isAdmin && adminViewMode === 'all'))){
-      opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="confirmOilRule(' + rule.id + ')">确认合油</button>';
-      opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="rejectOilRule(' + rule.id + ')">拒绝</button>';
-    }
-    opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOilRule(' + rule.id + ')">编辑</button>';
-    opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOilRule(' + rule.id + ')">删除</button>';
+  var opBtns = '';
+var isAllAdmin = isAdmin && adminViewMode === 'all';
 
+if(rule.mode === 'coop' && rule.status === 'pending'){
+  if(rule.ownerPhone === currentPhone){
+    opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="delOilRule(' + rule.id + ')">撤回</button>';
+  }
+  if(rule.partnerPhone === currentPhone || isAllAdmin){
+    opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="confirmOilRule(' + rule.id + ')">确认合油</button>';
+    opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="rejectOilRule(' + rule.id + ')">拒绝</button>';
+  }
+  if(isAllAdmin){
+    opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOilRule(' + rule.id + ')">删除</button>';
+  }
+}else{
+  opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOilRule(' + rule.id + ')">修改</button>';
+  opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOilRule(' + rule.id + ')">删除</button>';
+}
     tr.innerHTML =
       '<td>' + esc(ownerText) + '</td>' +
       '<td>' + esc(rule.plate || '-') + '</td>' +
