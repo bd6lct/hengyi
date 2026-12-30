@@ -1021,6 +1021,7 @@ async function confirmDriverChange(inp){
       return;
     }
     adminOtherPrefs.driver = v;
+    await dbClient.from('work_records').update({ driver: v }).eq('owner_phone', adminUserFilter);
     showToast('已更新对方驾驶员');
     await loadAll();
     return;
@@ -1033,6 +1034,7 @@ async function confirmDriverChange(inp){
   lastDriver = newVal;
   if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
   await saveCloudPrefs();
+  if(ensureDbClient()) await dbClient.from('work_records').update({ driver: newVal }).eq('owner_phone', currentPhone);
   syncFuelDefaultsFromPrefs();
   updateRememberedStyles();
   updateTopGreeting();
