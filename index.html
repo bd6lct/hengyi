@@ -946,19 +946,36 @@ function confirmTankChange(sel){
     showToast('默认罐体已改为：' + newVal + '方');
   });
 }
-
 async function confirmPlateChange(inp){
   if(editingWorkId !== null) return;
   var newVal = inp.value.trim();
-  var targetOwner = (typeof getTargetOwnerPhone === 'function') ? getTargetOwnerPhone() : ((isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone);
-  var oldPlate = (isViewingOtherAccount() && adminTargetPrefs) ? (adminTargetPrefs.lastPlate || '') : (lastPlate || '');
+  var viewingOther = (typeof isViewingOtherAccount === 'function') ? isViewingOtherAccount() : (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all');
+  var targetOwner = viewingOther ? adminUserFilter : currentPhone;
+  var oldPlate = lastPlate || '';
+  if(viewingOther && typeof adminTargetPrefs !== 'undefined' && adminTargetPrefs){
+    oldPlate = adminTargetPrefs.lastPlate || oldPlate;
+  }
+
   if(!newVal){ showToast('车牌不能为空'); inp.value = oldPlate; return; }
   if(newVal === oldPlate) return;
 
-  var ok = await confirmModal('确认把默认车牌从 “' + (oldPlate || '空') + '” 改成 “' + newVal + '” 吗？\n将同步更新该账号历史记录。');
-  if(!ok){ inp.value = oldPlate; return; }
+  if(viewingOther){
+    var adminPass = await promptModal('请输入管理员密码验证：', 'password');
+    if(adminPass === null){ inp.value = oldPlate; return; }
+    var chk = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: adminPass });
+    var row = Array.isArray(chk.data) ? chk.data[0] : chk.data;
+    var passOk = row && row.success !== false && row.ok !== false && (row.success === true || row.ok === true || row.phone);
+    if(chk.error || !passOk){
+      alertModal('管理员密码错误，已取消修改');
+      inp.value = oldPlate;
+      return;
+    }
+  }else{
+    var ok = await confirmModal('确认把默认车牌从 “' + (oldPlate || '空') + '” 改成 “' + newVal + '” 吗？');
+    if(!ok){ inp.value = oldPlate; return; }
+  }
 
-  if(isViewingOtherAccount() && adminTargetPrefs){
+  if(viewingOther && typeof adminTargetPrefs !== 'undefined' && adminTargetPrefs){
     adminTargetPrefs.lastPlate = newVal;
   }else{
     lastPlate = newVal;
@@ -967,8 +984,11 @@ async function confirmPlateChange(inp){
 
   await saveCloudPrefs(targetOwner, { last_plate: newVal });
 
-  if(oldPlate && oldPlate !== newVal && ensureDbClient()){
-    await dbClient.from('work_records').update({ plate: newVal }).eq('owner_phone', targetOwner).eq('plate', oldPlate);
+  if(ensureDbClient()){
+    var wRes = await dbClient.from('work_records').update({ plate: newVal }).eq('owner_phone', targetOwner).eq('plate', oldPlate);
+    if(wRes.error){
+      alertModal('工作记录车牌同步失败：' + wRes.error.message);
+    }
     await dbClient.from('fuel_records').update({ plate: newVal }).eq('owner_phone', targetOwner).eq('plate', oldPlate);
     await dbClient.from('oil_group_rules').update({ plate: newVal }).eq('owner_phone', targetOwner).eq('plate', oldPlate);
   }
