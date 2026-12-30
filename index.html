@@ -860,7 +860,8 @@ async function saveCloudPrefs(targetPhone, fields){
     last_to: lastTo || '高新'
   };
   try{
-    await dbClient.from('app_users').update(data).eq('phone', phone);
+    var res = await dbClient.from('app_users').update(data).eq('phone', phone);
+    if(res && res.error) console.error('saveCloudPrefs:', res.error);
   }catch(e){ console.error(e); }
 }
 
@@ -950,7 +951,7 @@ function confirmTankChange(sel){
 async function confirmPlateChange(inp){
   if(editingWorkId !== null) return;
   var newVal = inp.value.trim();
-  var targetOwner = isViewingOtherAccount() ? adminUserFilter : currentPhone;
+  var targetOwner = (typeof getTargetOwnerPhone === 'function') ? getTargetOwnerPhone() : ((isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone);
   var oldPlate = (isViewingOtherAccount() && adminTargetPrefs) ? (adminTargetPrefs.lastPlate || '') : (lastPlate || '');
   if(!newVal){ showToast('车牌不能为空'); inp.value = oldPlate; return; }
   if(newVal === oldPlate) return;
@@ -986,7 +987,7 @@ async function confirmPlateChange(inp){
 async function confirmDriverChange(inp){
   if(editingWorkId !== null) return;
   var newVal = inp.value.trim();
-  var targetOwner = isViewingOtherAccount() ? adminUserFilter : currentPhone;
+  var targetOwner = (typeof getTargetOwnerPhone === 'function') ? getTargetOwnerPhone() : ((isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone);
   var oldDriver = (isViewingOtherAccount() && adminTargetPrefs) ? (adminTargetPrefs.lastDriver || '') : (lastDriver || '');
   if(!newVal){ showToast('驾驶员不能为空'); inp.value = oldDriver; return; }
   if(newVal === oldDriver) return;
