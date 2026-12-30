@@ -847,7 +847,6 @@ function saveTo(v){
   if(isProxyMode()){ adminOtherPrefs.to = v; return; }
   lastTo = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_to'), v); saveCloudPrefs();
 }
-
 async function saveCloudPrefs(targetPhone, fields){
   var phone = targetPhone || currentPhone;
   if(!phone) return;
@@ -987,16 +986,35 @@ async function confirmPlateChange(inp){
 async function confirmDriverChange(inp){
   if(editingWorkId !== null) return;
   var newVal = inp.value.trim();
-  var targetOwner = (typeof getTargetOwnerPhone === 'function') ? getTargetOwnerPhone() : ((isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone);
-  var oldDriver = (isViewingOtherAccount() && adminTargetPrefs) ? (adminTargetPrefs.lastDriver || '') : (lastDriver || '');
+  var viewingOther = (typeof isViewingOtherAccount === 'function') ? isViewingOtherAccount() : (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all');
+  var targetOwner = viewingOther ? adminUserFilter : currentPhone;
+  var oldDriver = lastDriver || '';
+  if(viewingOther && adminTargetPrefs){
+    oldDriver = adminTargetPrefs.lastDriver || adminTargetPrefs.driver || oldDriver;
+  }
+
   if(!newVal){ showToast('驾驶员不能为空'); inp.value = oldDriver; return; }
   if(newVal === oldDriver) return;
 
-  var ok = await confirmModal('确认把默认驾驶员从 “' + (oldDriver || '空') + '” 改成 “' + newVal + '” 吗？\n将同步更新该账号历史记录。');
-  if(!ok){ inp.value = oldDriver; return; }
+  if(viewingOther){
+    var adminPass = await promptModal('请输入管理员密码验证：', 'password');
+    if(adminPass === null){ inp.value = oldDriver; return; }
+    var chk = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: adminPass });
+    var row = Array.isArray(chk.data) ? chk.data[0] : chk.data;
+    var passOk = row && row.success !== false && row.ok !== false && (row.success === true || row.ok === true || row.phone);
+    if(chk.error || !passOk){
+      alertModal('管理员密码错误，已取消修改');
+      inp.value = oldDriver;
+      return;
+    }
+  }else{
+    var ok = await confirmModal('确认把默认驾驶员从 “' + (oldDriver || '空') + '” 改成 “' + newVal + '” 吗？');
+    if(!ok){ inp.value = oldDriver; return; }
+  }
 
-  if(isViewingOtherAccount() && adminTargetPrefs){
+  if(viewingOther && adminTargetPrefs){
     adminTargetPrefs.lastDriver = newVal;
+    adminTargetPrefs.driver = newVal;
   }else{
     lastDriver = newVal;
     if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
@@ -1005,12 +1023,9 @@ async function confirmDriverChange(inp){
   await saveCloudPrefs(targetOwner, { last_driver: newVal });
 
   if(ensureDbClient()){
-    var r = await dbClient.from('work_records').update({ driver: newVal }).eq('owner_phone', targetOwner).select('id');
-if(r.error){ alertModal('同步失败：' + r.error.message); return; }
-if(!r.data || r.data.length === 0){ alertModal('同步失败：没有匹配到历史工作记录'); return; }
-    if(oldDriver && oldDriver !== newVal){
-      await dbClient.from('fuel_records').update({ fuel_person: newVal }).eq('owner_phone', targetOwner).eq('fuel_person', oldDriver);
-      await dbClient.from('oil_group_rules').update({ driver: newVal }).eq('owner_phone', targetOwner).eq('driver', oldDriver);
+    var wRes = await dbClient.from('work_records').update({ driver: newVal }).eq('owner_phone', targetOwner);
+    if(wRes.error){
+      alertModal('工作记录同步失败：' + wRes.error.message);
     }
   }
 
