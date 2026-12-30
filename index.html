@@ -848,29 +848,19 @@ function saveTo(v){
   lastTo = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_to'), v); saveCloudPrefs();
 }
 
-async function saveCloudPrefs(){
-  if(!currentPhone) return;
+async function saveCloudPrefs(targetPhone, fields){
+  var phone = targetPhone || currentPhone;
+  if(!phone) return;
   if(!ensureDbClient()) return;
+  var data = fields || {
+    last_plate: lastPlate || '',
+    last_driver: lastDriver || '',
+    last_tank: lastTank || '39',
+    last_from: lastFrom || '新材料',
+    last_to: lastTo || '高新'
+  };
   try{
-    if(currentPass){
-      var rpc = await dbClient.rpc('update_my_prefs', {
-        p_phone: currentPhone,
-        p_password: currentPass,
-        p_last_plate: lastPlate || '',
-        p_last_driver: lastDriver || '',
-        p_last_tank: lastTank || '39',
-        p_last_from: lastFrom || '新材料',
-        p_last_to: lastTo || '高新'
-      });
-      if(!rpc.error) return;
-    }
-    await dbClient.from('app_users').update({
-      last_plate: lastPlate || '',
-      last_driver: lastDriver || '',
-      last_tank: lastTank || '39',
-      last_from: lastFrom || '新材料',
-      last_to: lastTo || '高新'
-    }).eq('phone', currentPhone);
+    await dbClient.from('app_users').update(data).eq('phone', phone);
   }catch(e){ console.error(e); }
 }
 
@@ -959,80 +949,71 @@ function confirmTankChange(sel){
 
 async function confirmPlateChange(inp){
   if(editingWorkId !== null) return;
-  if(isProxyMode()){
-    var v = inp.value.trim();
-    if(!v){ inp.value = adminOtherPrefs.plate || ''; showToast('车牌号不能为空'); return; }
-    var adminPass = await promptModal('请输入你的管理员密码验证：', 'password');
-    if(adminPass === null) return;
-    if(!adminPass){ showToast('请填写管理员密码'); return; }
-    var res = await dbClient.rpc('admin_update_user_prefs', {
-      p_admin_phone: currentPhone,
-      p_admin_password: adminPass,
-      p_target_phone: adminUserFilter,
-      p_plate: v,
-      p_driver: null
-    });
-    if(res.error){ alertModal('更新失败：' + res.error.message); return; }
-    var data = res.data;
-    var row = Array.isArray(data) ? data[0] : data;
-    if(row && (row.success === false || row.ok === false)){
-      alertModal(row.msg || row.message || '更新失败');
-      return;
-    }
-    adminOtherPrefs.plate = v;
-    showToast('已更新对方车牌');
-    await loadAll();
-    return;
-  }
   var newVal = inp.value.trim();
-  if(newVal === lastPlate) return;
-  if(!newVal){ inp.value = lastPlate; showToast('车牌号不能为空'); return; }
-  var ok = await confirmModal('确认把默认车牌从 “' + (lastPlate || '空') + '” 改成 “' + newVal + '” 吗？\n将同步修改该账号历史记录。');
-  if(!ok){ inp.value = lastPlate; return; }
-  lastPlate = newVal;
-  if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
-  await saveCloudPrefs();
+  var targetOwner = isViewingOtherAccount() ? adminUserFilter : currentPhone;
+  var oldPlate = (isViewingOtherAccount() && adminTargetPrefs) ? (adminTargetPrefs.lastPlate || '') : (lastPlate || '');
+  if(!newVal){ showToast('车牌不能为空'); inp.value = oldPlate; return; }
+  if(newVal === oldPlate) return;
+
+  var ok = await confirmModal('确认把默认车牌从 “' + (oldPlate || '空') + '” 改成 “' + newVal + '” 吗？\n将同步更新该账号历史记录。');
+  if(!ok){ inp.value = oldPlate; return; }
+
+  if(isViewingOtherAccount() && adminTargetPrefs){
+    adminTargetPrefs.lastPlate = newVal;
+  }else{
+    lastPlate = newVal;
+    if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
+  }
+
+  await saveCloudPrefs(targetOwner, { last_plate: newVal });
+
+  if(oldPlate && oldPlate !== newVal && ensureDbClient()){
+    await dbClient.from('work_records').update({ plate: newVal }).eq('owner_phone', targetOwner).eq('plate', oldPlate);
+    await dbClient.from('fuel_records').update({ plate: newVal }).eq('owner_phone', targetOwner).eq('plate', oldPlate);
+    await dbClient.from('oil_group_rules').update({ plate: newVal }).eq('owner_phone', targetOwner).eq('plate', oldPlate);
+  }
+
+  var fuelPlateEl = document.getElementById('fuelPlate');
+  if(fuelPlateEl && editingFuelId === null) fuelPlateEl.value = newVal;
+
   syncFuelDefaultsFromPrefs();
   updateRememberedStyles();
+  updateTopGreeting();
   showToast('默认车牌已改为：' + newVal);
   await loadAll();
 }
 
 async function confirmDriverChange(inp){
   if(editingWorkId !== null) return;
-  if(isProxyMode()){
-    var v = inp.value.trim();
-    if(!v){ inp.value = adminOtherPrefs.driver || ''; showToast('驾驶员不能为空'); return; }
-    var adminPass = await promptModal('请输入你的管理员密码验证：', 'password');
-    if(adminPass === null) return;
-    if(!adminPass){ showToast('请填写管理员密码'); return; }
-    var res = await dbClient.rpc('admin_update_user_prefs', {
-      p_admin_phone: currentPhone,
-      p_admin_password: adminPass,
-      p_target_phone: adminUserFilter,
-      p_plate: null,
-      p_driver: v
-    });
-    if(res.error){ alertModal('更新失败：' + res.error.message); return; }
-    var data = res.data;
-    var row = Array.isArray(data) ? data[0] : data;
-    if(row && (row.success === false || row.ok === false)){
-      alertModal(row.msg || row.message || '更新失败');
-      return;
-    }
-    adminOtherPrefs.driver = v;
-    showToast('已更新对方驾驶员');
-    await loadAll();
-    return;
-  }
   var newVal = inp.value.trim();
-  if(newVal === lastDriver) return;
-  if(!newVal){ inp.value = lastDriver; showToast('驾驶员不能为空'); return; }
-  var ok = await confirmModal('确认把默认驾驶员从 “' + (lastDriver || '空') + '” 改成 “' + newVal + '” 吗？\n将同步修改该账号历史记录（不动对班加油人）。');
-  if(!ok){ inp.value = lastDriver; return; }
-  lastDriver = newVal;
-  if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
-  await saveCloudPrefs();
+  var targetOwner = isViewingOtherAccount() ? adminUserFilter : currentPhone;
+  var oldDriver = (isViewingOtherAccount() && adminTargetPrefs) ? (adminTargetPrefs.lastDriver || '') : (lastDriver || '');
+  if(!newVal){ showToast('驾驶员不能为空'); inp.value = oldDriver; return; }
+  if(newVal === oldDriver) return;
+
+  var ok = await confirmModal('确认把默认驾驶员从 “' + (oldDriver || '空') + '” 改成 “' + newVal + '” 吗？\n将同步更新该账号历史记录。');
+  if(!ok){ inp.value = oldDriver; return; }
+
+  if(isViewingOtherAccount() && adminTargetPrefs){
+    adminTargetPrefs.lastDriver = newVal;
+  }else{
+    lastDriver = newVal;
+    if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
+  }
+
+  await saveCloudPrefs(targetOwner, { last_driver: newVal });
+
+  if(ensureDbClient()){
+    await dbClient.from('work_records').update({ driver: newVal }).eq('owner_phone', targetOwner);
+    if(oldDriver && oldDriver !== newVal){
+      await dbClient.from('fuel_records').update({ fuel_person: newVal }).eq('owner_phone', targetOwner).eq('fuel_person', oldDriver);
+      await dbClient.from('oil_group_rules').update({ driver: newVal }).eq('owner_phone', targetOwner).eq('driver', oldDriver);
+    }
+  }
+
+  var fuelPersonEl = document.getElementById('fuelPerson');
+  if(fuelPersonEl && editingFuelId === null) fuelPersonEl.value = newVal;
+
   syncFuelDefaultsFromPrefs();
   updateRememberedStyles();
   updateTopGreeting();
