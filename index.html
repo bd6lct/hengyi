@@ -1005,7 +1005,9 @@ async function confirmDriverChange(inp){
   await saveCloudPrefs(targetOwner, { last_driver: newVal });
 
   if(ensureDbClient()){
-    await dbClient.from('work_records').update({ driver: newVal }).eq('owner_phone', targetOwner);
+    var r = await dbClient.from('work_records').update({ driver: newVal }).eq('owner_phone', targetOwner).select('id');
+if(r.error){ alertModal('同步失败：' + r.error.message); return; }
+if(!r.data || r.data.length === 0){ alertModal('同步失败：没有匹配到历史工作记录'); return; }
     if(oldDriver && oldDriver !== newVal){
       await dbClient.from('fuel_records').update({ fuel_person: newVal }).eq('owner_phone', targetOwner).eq('fuel_person', oldDriver);
       await dbClient.from('oil_group_rules').update({ driver: newVal }).eq('owner_phone', targetOwner).eq('driver', oldDriver);
