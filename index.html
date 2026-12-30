@@ -847,20 +847,30 @@ function saveTo(v){
   if(isProxyMode()){ adminOtherPrefs.to = v; return; }
   lastTo = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_to'), v); saveCloudPrefs();
 }
-async function saveCloudPrefs(targetPhone, fields){
-  var phone = targetPhone || currentPhone;
-  if(!phone) return;
+
+async function saveCloudPrefs(){
+  if(!currentPhone) return;
   if(!ensureDbClient()) return;
-  var data = fields || {
-    last_plate: lastPlate || '',
-    last_driver: lastDriver || '',
-    last_tank: lastTank || '39',
-    last_from: lastFrom || '新材料',
-    last_to: lastTo || '高新'
-  };
   try{
-    var res = await dbClient.from('app_users').update(data).eq('phone', phone);
-    if(res && res.error) console.error('saveCloudPrefs:', res.error);
+    if(currentPass){
+      var rpc = await dbClient.rpc('update_my_prefs', {
+        p_phone: currentPhone,
+        p_password: currentPass,
+        p_last_plate: lastPlate || '',
+        p_last_driver: lastDriver || '',
+        p_last_tank: lastTank || '39',
+        p_last_from: lastFrom || '新材料',
+        p_last_to: lastTo || '高新'
+      });
+      if(!rpc.error) return;
+    }
+    await dbClient.from('app_users').update({
+      last_plate: lastPlate || '',
+      last_driver: lastDriver || '',
+      last_tank: lastTank || '39',
+      last_from: lastFrom || '新材料',
+      last_to: lastTo || '高新'
+    }).eq('phone', currentPhone);
   }catch(e){ console.error(e); }
 }
 
@@ -946,112 +956,83 @@ function confirmTankChange(sel){
     showToast('默认罐体已改为：' + newVal + '方');
   });
 }
+
 async function confirmPlateChange(inp){
   if(editingWorkId !== null) return;
-  var newVal = inp.value.trim();
-  var viewingOther = (typeof isViewingOtherAccount === 'function') ? isViewingOtherAccount() : (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all');
-  var targetOwner = viewingOther ? adminUserFilter : currentPhone;
-  var oldPlate = lastPlate || '';
-  if(viewingOther && typeof adminTargetPrefs !== 'undefined' && adminTargetPrefs){
-    oldPlate = adminTargetPrefs.lastPlate || oldPlate;
-  }
-
-  if(!newVal){ showToast('车牌不能为空'); inp.value = oldPlate; return; }
-  if(newVal === oldPlate) return;
-
-  if(viewingOther){
-    var adminPass = await promptModal('请输入管理员密码验证：', 'password');
-    if(adminPass === null){ inp.value = oldPlate; return; }
-    var chk = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: adminPass });
-    var row = Array.isArray(chk.data) ? chk.data[0] : chk.data;
-    var passOk = row && row.success !== false && row.ok !== false && (row.success === true || row.ok === true || row.phone);
-    if(chk.error || !passOk){
-      alertModal('管理员密码错误，已取消修改');
-      inp.value = oldPlate;
+  if(isProxyMode()){
+    var v = inp.value.trim();
+    if(!v){ inp.value = adminOtherPrefs.plate || ''; showToast('车牌号不能为空'); return; }
+    var adminPass = await promptModal('请输入你的管理员密码验证：', 'password');
+    if(adminPass === null) return;
+    if(!adminPass){ showToast('请填写管理员密码'); return; }
+    var res = await dbClient.rpc('admin_update_user_prefs', {
+      p_admin_phone: currentPhone,
+      p_admin_password: adminPass,
+      p_target_phone: adminUserFilter,
+      p_plate: v,
+      p_driver: null
+    });
+    if(res.error){ alertModal('更新失败：' + res.error.message); return; }
+    var data = res.data;
+    var row = Array.isArray(data) ? data[0] : data;
+    if(row && (row.success === false || row.ok === false)){
+      alertModal(row.msg || row.message || '更新失败');
       return;
     }
-  }else{
-    var ok = await confirmModal('确认把默认车牌从 “' + (oldPlate || '空') + '” 改成 “' + newVal + '” 吗？');
-    if(!ok){ inp.value = oldPlate; return; }
+    adminOtherPrefs.plate = v;
+    showToast('已更新对方车牌');
+    await loadAll();
+    return;
   }
-
-  if(viewingOther && typeof adminTargetPrefs !== 'undefined' && adminTargetPrefs){
-    adminTargetPrefs.lastPlate = newVal;
-  }else{
-    lastPlate = newVal;
-    if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
-  }
-
-  await saveCloudPrefs(targetOwner, { last_plate: newVal });
-
-  if(ensureDbClient()){
-    var wRes = await dbClient.from('work_records').update({ plate: newVal }).eq('owner_phone', targetOwner).eq('plate', oldPlate);
-    if(wRes.error){
-      alertModal('工作记录车牌同步失败：' + wRes.error.message);
-    }
-    await dbClient.from('fuel_records').update({ plate: newVal }).eq('owner_phone', targetOwner).eq('plate', oldPlate);
-    await dbClient.from('oil_group_rules').update({ plate: newVal }).eq('owner_phone', targetOwner).eq('plate', oldPlate);
-  }
-
-  var fuelPlateEl = document.getElementById('fuelPlate');
-  if(fuelPlateEl && editingFuelId === null) fuelPlateEl.value = newVal;
-
+  var newVal = inp.value.trim();
+  if(newVal === lastPlate) return;
+  if(!newVal){ inp.value = lastPlate; showToast('车牌号不能为空'); return; }
+  var ok = await confirmModal('确认把默认车牌从 “' + (lastPlate || '空') + '” 改成 “' + newVal + '” 吗？\n将同步修改该账号历史记录。');
+  if(!ok){ inp.value = lastPlate; return; }
+  lastPlate = newVal;
+  if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
+  await saveCloudPrefs();
   syncFuelDefaultsFromPrefs();
   updateRememberedStyles();
-  updateTopGreeting();
   showToast('默认车牌已改为：' + newVal);
   await loadAll();
 }
 
 async function confirmDriverChange(inp){
   if(editingWorkId !== null) return;
-  var newVal = inp.value.trim();
-  var viewingOther = (typeof isViewingOtherAccount === 'function') ? isViewingOtherAccount() : (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all');
-  var targetOwner = viewingOther ? adminUserFilter : currentPhone;
-  var oldDriver = lastDriver || '';
-  if(viewingOther && adminTargetPrefs){
-    oldDriver = adminTargetPrefs.lastDriver || adminTargetPrefs.driver || oldDriver;
-  }
-
-  if(!newVal){ showToast('驾驶员不能为空'); inp.value = oldDriver; return; }
-  if(newVal === oldDriver) return;
-
-  if(viewingOther){
-    var adminPass = await promptModal('请输入管理员密码验证：', 'password');
-    if(adminPass === null){ inp.value = oldDriver; return; }
-    var chk = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: adminPass });
-    var row = Array.isArray(chk.data) ? chk.data[0] : chk.data;
-    var passOk = row && row.success !== false && row.ok !== false && (row.success === true || row.ok === true || row.phone);
-    if(chk.error || !passOk){
-      alertModal('管理员密码错误，已取消修改');
-      inp.value = oldDriver;
+  if(isProxyMode()){
+    var v = inp.value.trim();
+    if(!v){ inp.value = adminOtherPrefs.driver || ''; showToast('驾驶员不能为空'); return; }
+    var adminPass = await promptModal('请输入你的管理员密码验证：', 'password');
+    if(adminPass === null) return;
+    if(!adminPass){ showToast('请填写管理员密码'); return; }
+    var res = await dbClient.rpc('admin_update_user_prefs', {
+      p_admin_phone: currentPhone,
+      p_admin_password: adminPass,
+      p_target_phone: adminUserFilter,
+      p_plate: null,
+      p_driver: v
+    });
+    if(res.error){ alertModal('更新失败：' + res.error.message); return; }
+    var data = res.data;
+    var row = Array.isArray(data) ? data[0] : data;
+    if(row && (row.success === false || row.ok === false)){
+      alertModal(row.msg || row.message || '更新失败');
       return;
     }
-  }else{
-    var ok = await confirmModal('确认把默认驾驶员从 “' + (oldDriver || '空') + '” 改成 “' + newVal + '” 吗？');
-    if(!ok){ inp.value = oldDriver; return; }
+    adminOtherPrefs.driver = v;
+    showToast('已更新对方驾驶员');
+    await loadAll();
+    return;
   }
-
-  if(viewingOther && adminTargetPrefs){
-    adminTargetPrefs.lastDriver = newVal;
-    adminTargetPrefs.driver = newVal;
-  }else{
-    lastDriver = newVal;
-    if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
-  }
-
-  await saveCloudPrefs(targetOwner, { last_driver: newVal });
-
-  if(ensureDbClient()){
-    var wRes = await dbClient.from('work_records').update({ driver: newVal }).eq('owner_phone', targetOwner);
-    if(wRes.error){
-      alertModal('工作记录同步失败：' + wRes.error.message);
-    }
-  }
-
-  var fuelPersonEl = document.getElementById('fuelPerson');
-  if(fuelPersonEl && editingFuelId === null) fuelPersonEl.value = newVal;
-
+  var newVal = inp.value.trim();
+  if(newVal === lastDriver) return;
+  if(!newVal){ inp.value = lastDriver; showToast('驾驶员不能为空'); return; }
+  var ok = await confirmModal('确认把默认驾驶员从 “' + (lastDriver || '空') + '” 改成 “' + newVal + '” 吗？\n将同步修改该账号历史记录（不动对班加油人）。');
+  if(!ok){ inp.value = lastDriver; return; }
+  lastDriver = newVal;
+  if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
+  await saveCloudPrefs();
   syncFuelDefaultsFromPrefs();
   updateRememberedStyles();
   updateTopGreeting();
