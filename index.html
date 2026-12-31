@@ -2182,8 +2182,8 @@ async function addOilRule(){
     if(!/^[0-9]+$/.test(partner)){ showToast('对方账号必须是纯数字'); return; }
     if(partner === getTargetOwnerPhone()){ showToast('对方账号不能是自己'); return; }
     if(!groupName) groupName = plate + '合油组';
-    var pInfo = adminAllPhones[partner];
-var partnerPlate = (pInfo && pInfo.lastPlate) || '';
+  var pRes = await dbClient.rpc('get_partner_plate', { p_partner_phone: partner });
+var partnerPlate = (pRes && pRes.data) ? String(pRes.data) : '';
 if(!lastPlate){ showToast('请先设置本账号车牌，再申请合油'); return; }
 if(!partnerPlate){ showToast('对方账号未设置车牌，不能申请合油'); return; }
 if(lastPlate !== partnerPlate){ showToast('两个账号车牌不同，不能申请合油'); return; }
