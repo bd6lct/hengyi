@@ -1456,6 +1456,30 @@ async function checkLoginOnLoad(){
   if(btn){ btn.disabled = true; btn.textContent = '登录中...'; }
 
   try{
+   var authRes = await dbClient.auth.signInWithPassword({
+  email: currentPhone + '@pta.example.com',
+  password: currentPass
+});
+if(authRes.error || !authRes.data || !authRes.data.session){
+  var aemsg = (authRes.error && authRes.error.message) || '';
+  var isANetwork = /fetch|network|timeout|Failed to|Load failed/i.test(aemsg);
+  if(isANetwork){
+    if(btn){ btn.disabled = false; btn.textContent = oldText; }
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('appArea').classList.add('hidden');
+    showToast('网络异常，请稍后刷新重试');
+    return;
+  }
+  currentPass = '';
+  localStorage.removeItem(AUTH_KEY);
+  localStorage.removeItem(PASS_KEY);
+  localStorage.removeItem(REMEMBER_KEY);
+  localStorage.removeItem(IS_ADMIN_KEY);
+  if(btn){ btn.disabled = false; btn.textContent = oldText; }
+  document.getElementById('loginBox').classList.remove('hidden');
+  document.getElementById('appArea').classList.add('hidden');
+  return;
+}
     var res = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: currentPass });
     if(res.error){
       var emsg = res.error.message || '';
