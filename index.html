@@ -1648,8 +1648,8 @@ async function loadAll(){
         });
         var platesA = Object.keys(plateSetA);
         if(platesA.length > 0){
-          var swA = await dbClient.from('work_records').select('*').in('plate', platesA).order('date',{ascending:true}).order('id',{ascending:true});
-          var sfA = await dbClient.from('fuel_records').select('*').in('plate', platesA).order('date',{ascending:true}).order('id',{ascending:true});
+          var sw = await dbClient.rpc('get_vehicle_work', { p_plates: platesA });
+var sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: platesA });
           vehicleWorkData = mergeRawRows(w.data || [], (swA && swA.data) || []).map(mapWorkRow);
           vehicleFuelData = mergeRawRows(f.data || [], (sfA && sfA.data) || []).map(mapFuelRow);
         } else {
