@@ -1434,6 +1434,7 @@ async function showAdminDeleteUser(){
 }
 
 async function doLogout(){
+  try{ if(dbClient && dbClient.auth){ await dbClient.auth.signOut(); } }catch(e){}
   localStorage.removeItem(AUTH_KEY);
   localStorage.removeItem(PASS_KEY);
   localStorage.removeItem(REMEMBER_KEY);
