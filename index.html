@@ -1242,6 +1242,15 @@ async function doLogin(){
   var loginSucceeded = false;
 
   try{
+var authRes = await dbClient.auth.signInWithPassword({
+  email: phone + '@pta.example.com',
+  password: pass
+});
+if(authRes.error || !authRes.data || !authRes.data.session){
+  showToast('密码错误或纯数字账号（如手机号）不存在');
+  document.getElementById('loginPassword').value = '';
+  return;
+}
     var res = await dbClient.rpc('login_user', { p_phone: phone, p_password: pass });
     if(res.error){
       showToast('密码错误或纯数字账号（如手机号）不存在');
