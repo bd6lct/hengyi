@@ -1668,8 +1668,8 @@ var sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: platesA });
       });
       var plates = Object.keys(plateSet);
       if(plates.length > 0){
-        var sw = await dbClient.from('work_records').select('*').in('plate', plates).order('date',{ascending:true}).order('id',{ascending:true});
-        var sf = await dbClient.from('fuel_records').select('*').in('plate', plates).order('date',{ascending:true}).order('id',{ascending:true});
+        var sw = await dbClient.rpc('get_vehicle_work', { p_plates: plates });
+var sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: plates });
         if(sw.error) console.error(sw.error);
         if(sf.error) console.error(sf.error);
         var mergedW = mergeRawRows(w.data || [], (sw && sw.data) || []);
