@@ -1021,7 +1021,7 @@ async function confirmDriverChange(inp){
       return;
     }
     if(ensureDbClient() && adminUserFilter && adminUserFilter !== 'all'){
-  await dbClient.from('work_records').update({ driver: v }).eq('owner_phone', adminUserFilter);
+  await dbClient.from('fuel_records').update({ fuel_person: v }).eq('owner_phone', adminUserFilter);
 }
     adminOtherPrefs.driver = v;
     showToast('已更新对方驾驶员');
@@ -1039,6 +1039,7 @@ async function confirmDriverChange(inp){
 if(ensureDbClient()){
   await dbClient.from('app_users').update({ last_driver: newVal }).eq('phone', targetOwner);
   await dbClient.from('work_records').update({ driver: newVal }).eq('owner_phone', targetOwner);
+  await dbClient.from('fuel_records').update({ fuel_person: newVal }).eq('owner_phone', targetOwner);
 }
   syncFuelDefaultsFromPrefs();
   updateRememberedStyles();
